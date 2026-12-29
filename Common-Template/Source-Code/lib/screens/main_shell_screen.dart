@@ -8,6 +8,7 @@ import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'saved_documents_screen.dart';
 import 'search_screen.dart';
+import 'settings_screen.dart';
 
 /// Top-level application shell hosting all five Filevia destinations with a
 /// Material 3 bottom navigation bar and preserved per-tab state.
@@ -21,6 +22,7 @@ class MainShellScreen extends StatelessWidget {
     required this.savedProvider,
     required this.historyProvider,
     required this.profileProvider,
+    required this.settingsProvider,
   });
 
   final ThemeProvider themeProvider;
@@ -30,6 +32,7 @@ class MainShellScreen extends StatelessWidget {
   final SavedDocumentsProvider savedProvider;
   final HistoryProvider historyProvider;
   final ProfileProvider profileProvider;
+  final SettingsProvider settingsProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +95,25 @@ class MainShellScreen extends StatelessWidget {
                 icon: Icon(
                   isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                 ),
-                onPressed: () => themeProvider.toggleBrightness(theme.brightness),
+                onPressed: () {
+                  themeProvider.toggleBrightness(theme.brightness);
+                  settingsProvider.setThemeMode(themeProvider.themeMode);
+                },
+              ),
+              IconButton(
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SettingsScreen(
+                        settingsProvider: settingsProvider,
+                        themeProvider: themeProvider,
+                        historyProvider: historyProvider,
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(width: AppConstants.spacingXs),
             ],
@@ -127,6 +148,7 @@ class MainShellScreen extends StatelessWidget {
                 savedProvider: savedProvider,
                 historyProvider: historyProvider,
                 profileProvider: profileProvider,
+                settingsProvider: settingsProvider,
               ),
             ],
           ),

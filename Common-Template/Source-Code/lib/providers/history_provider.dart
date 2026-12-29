@@ -17,6 +17,7 @@ class HistoryProvider extends ChangeNotifier {
   List<ActivityEntry> _entries = [];
   bool _isLoaded = false;
   bool _isDisposed = false;
+  bool trackingEnabled = true;
   int _idCounter = 0;
 
   List<ActivityEntry> get entries => List.unmodifiable(_entries);
@@ -58,6 +59,7 @@ class HistoryProvider extends ChangeNotifier {
   }
 
   Future<void> _addEntry(ActivityEntry entry) async {
+    if (!trackingEnabled) return;
     _entries = [entry, ..._entries];
     if (_entries.length > maxEntries) {
       _entries = _entries.sublist(0, maxEntries);
@@ -71,6 +73,7 @@ class HistoryProvider extends ChangeNotifier {
     required String targetId,
     required String targetKind,
   }) async {
+    if (!trackingEnabled) return;
     // Move existing identical recent view to top instead of duplicating.
     _entries = _entries
         .where(

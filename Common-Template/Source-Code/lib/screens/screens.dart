@@ -13,3 +13,4 @@ export 'pdf_preview_screen.dart';
 export 'profile_screen.dart';
 export 'saved_documents_screen.dart';
 export 'search_screen.dart';
+export 'settings_screen.dart';

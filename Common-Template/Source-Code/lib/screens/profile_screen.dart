@@ -8,6 +8,7 @@ import 'checklists_screen.dart';
 import 'document_categories_screen.dart';
 import 'document_comparison_screen.dart';
 import 'document_naming_helper_screen.dart';
+import 'settings_screen.dart';
 
 /// Complete local User Profile screen featuring profile editing with
 /// validation, live saved activity summary, application usage statistics,
@@ -21,6 +22,7 @@ class ProfileScreen extends StatelessWidget {
     required this.savedProvider,
     required this.historyProvider,
     required this.profileProvider,
+    required this.settingsProvider,
   });
 
   final ThemeProvider themeProvider;
@@ -29,6 +31,7 @@ class ProfileScreen extends StatelessWidget {
   final SavedDocumentsProvider savedProvider;
   final HistoryProvider historyProvider;
   final ProfileProvider profileProvider;
+  final SettingsProvider settingsProvider;
 
   Future<void> _openEditProfileDialog(BuildContext context) async {
     await showDialog<void>(
@@ -380,7 +383,9 @@ class ProfileScreen extends StatelessWidget {
                           ],
                           selected: {themeProvider.themeMode},
                           onSelectionChanged: (selection) {
-                            themeProvider.setThemeMode(selection.first);
+                            final mode = selection.first;
+                            themeProvider.setThemeMode(mode);
+                            settingsProvider.setThemeMode(mode);
                           },
                         );
                       },
@@ -398,6 +403,31 @@ class ProfileScreen extends StatelessWidget {
                       children: [
                         ListTile(
                           leading: const IconTile(
+                            icon: Icons.settings_outlined,
+                            tone: AppTone.primary,
+                            size: 40,
+                            iconSize: AppConstants.iconSm,
+                          ),
+                          title: const Text('Application Settings'),
+                          subtitle: const Text(
+                            'Theme, language, font size, notifications & privacy',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SettingsScreen(
+                                  settingsProvider: settingsProvider,
+                                  themeProvider: themeProvider,
+                                  historyProvider: historyProvider,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const Divider(),
+                        ListTile(
+                          leading: const IconTile(
                             icon: Icons.bookmark_outline_rounded,
                             size: 40,
                             iconSize: AppConstants.iconSm,
@@ -407,6 +437,31 @@ class ProfileScreen extends StatelessWidget {
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => navigationProvider
                               .selectDestination(AppDestination.saved),
+                        ),
+                        const Divider(),
+                        ListTile(
+                          leading: const IconTile(
+                            icon: Icons.settings_outlined,
+                            tone: AppTone.primary,
+                            size: 40,
+                            iconSize: AppConstants.iconSm,
+                          ),
+                          title: const Text('Application Settings'),
+                          subtitle: const Text(
+                            'Theme, language, font size, notifications & privacy',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SettingsScreen(
+                                  settingsProvider: settingsProvider,
+                                  themeProvider: themeProvider,
+                                  historyProvider: historyProvider,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         const Divider(),
                         ListTile(
@@ -421,6 +476,31 @@ class ProfileScreen extends StatelessWidget {
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => navigationProvider
                               .selectDestination(AppDestination.history),
+                        ),
+                        const Divider(),
+                        ListTile(
+                          leading: const IconTile(
+                            icon: Icons.settings_outlined,
+                            tone: AppTone.primary,
+                            size: 40,
+                            iconSize: AppConstants.iconSm,
+                          ),
+                          title: const Text('Application Settings'),
+                          subtitle: const Text(
+                            'Theme, language, font size, notifications & privacy',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SettingsScreen(
+                                  settingsProvider: settingsProvider,
+                                  themeProvider: themeProvider,
+                                  historyProvider: historyProvider,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         const Divider(),
                         ListTile(
@@ -440,6 +520,31 @@ class ProfileScreen extends StatelessWidget {
                               MaterialPageRoute<void>(
                                 builder: (_) => ChecklistsScreen(
                                   checklistProvider: checklistProvider,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const Divider(),
+                        ListTile(
+                          leading: const IconTile(
+                            icon: Icons.settings_outlined,
+                            tone: AppTone.primary,
+                            size: 40,
+                            iconSize: AppConstants.iconSm,
+                          ),
+                          title: const Text('Application Settings'),
+                          subtitle: const Text(
+                            'Theme, language, font size, notifications & privacy',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SettingsScreen(
+                                  settingsProvider: settingsProvider,
+                                  themeProvider: themeProvider,
+                                  historyProvider: historyProvider,
                                 ),
                               ),
                             );
@@ -471,6 +576,31 @@ class ProfileScreen extends StatelessWidget {
                         const Divider(),
                         ListTile(
                           leading: const IconTile(
+                            icon: Icons.settings_outlined,
+                            tone: AppTone.primary,
+                            size: 40,
+                            iconSize: AppConstants.iconSm,
+                          ),
+                          title: const Text('Application Settings'),
+                          subtitle: const Text(
+                            'Theme, language, font size, notifications & privacy',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SettingsScreen(
+                                  settingsProvider: settingsProvider,
+                                  themeProvider: themeProvider,
+                                  historyProvider: historyProvider,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const Divider(),
+                        ListTile(
+                          leading: const IconTile(
                             icon: Icons.compare_arrows_rounded,
                             tone: AppTone.secondary,
                             size: 40,
@@ -485,6 +615,31 @@ class ProfileScreen extends StatelessWidget {
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => const DocumentComparisonScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        const Divider(),
+                        ListTile(
+                          leading: const IconTile(
+                            icon: Icons.settings_outlined,
+                            tone: AppTone.primary,
+                            size: 40,
+                            iconSize: AppConstants.iconSm,
+                          ),
+                          title: const Text('Application Settings'),
+                          subtitle: const Text(
+                            'Theme, language, font size, notifications & privacy',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SettingsScreen(
+                                  settingsProvider: settingsProvider,
+                                  themeProvider: themeProvider,
+                                  historyProvider: historyProvider,
+                                ),
                               ),
                             );
                           },
@@ -507,6 +662,31 @@ class ProfileScreen extends StatelessWidget {
                               MaterialPageRoute<void>(
                                 builder: (_) => DocumentCategoriesScreen(
                                   savedProvider: savedProvider,
+                                  historyProvider: historyProvider,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const Divider(),
+                        ListTile(
+                          leading: const IconTile(
+                            icon: Icons.settings_outlined,
+                            tone: AppTone.primary,
+                            size: 40,
+                            iconSize: AppConstants.iconSm,
+                          ),
+                          title: const Text('Application Settings'),
+                          subtitle: const Text(
+                            'Theme, language, font size, notifications & privacy',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SettingsScreen(
+                                  settingsProvider: settingsProvider,
+                                  themeProvider: themeProvider,
                                   historyProvider: historyProvider,
                                 ),
                               ),

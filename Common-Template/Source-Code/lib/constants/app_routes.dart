@@ -11,4 +11,5 @@ abstract final class AppRoutes {
   static const String namingHelper = '/naming-helper';
   static const String compareDocuments = '/compare-documents';
   static const String checklists = '/checklists';
+  static const String settings = '/settings';
 }

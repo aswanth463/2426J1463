@@ -8,4 +8,5 @@ export 'history_storage_service.dart';
 export 'pdf_report_service.dart';
 export 'profile_storage_service.dart';
 export 'saved_documents_storage_service.dart';
+export 'settings_storage_service.dart';
 export 'storage_service.dart';

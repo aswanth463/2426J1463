@@ -26,6 +26,7 @@ Common-Template/
 │   │   │   └── constants.dart
 │   │   ├── models/                 # Immutable domain models
 │   │   │   ├── activity_entry.dart
+│   │   │   ├── app_settings.dart
 │   │   │   ├── document_category.dart
 │   │   │   ├── document_checklist.dart
 │   │   │   ├── document_entry.dart
@@ -44,6 +45,7 @@ Common-Template/
 │   │   │   ├── profile_provider.dart
 │   │   │   ├── saved_documents_provider.dart
 │   │   │   ├── search_provider.dart
+│   │   │   ├── settings_provider.dart
 │   │   │   ├── theme_provider.dart
 │   │   │   └── providers.dart
 │   │   ├── screens/                # Shell & full-page feature screens
@@ -62,6 +64,7 @@ Common-Template/
 │   │   │   ├── profile_screen.dart
 │   │   │   ├── saved_documents_screen.dart
 │   │   │   ├── search_screen.dart
+│   │   │   ├── settings_screen.dart
 │   │   │   └── screens.dart
 │   │   ├── services/               # Service catalogs, storage, guidance, naming & search
 │   │   │   ├── checklist_storage_service.dart
@@ -74,6 +77,7 @@ Common-Template/
 │   │   │   ├── pdf_report_service.dart
 │   │   │   ├── profile_storage_service.dart
 │   │   │   ├── saved_documents_storage_service.dart
+│   │   │   ├── settings_storage_service.dart
 │   │   │   ├── storage_service.dart
 │   │   │   └── services.dart
 │   │   └── widgets/                # Reusable rounded card, badge, icon & layout components
@@ -119,6 +123,15 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### Application Settings (`/settings`)
+Complete persistent settings module powered by `AppSettings` (`lib/models/app_settings.dart`), `SettingsStorageService` (`lib/services/settings_storage_service.dart`, persisted via `shared_preferences` under `filevia_app_settings_v1`), `SettingsProvider`, and `SettingsScreen`.
+- **Theme Mode**: Light, System, and Dark navy themes synced with `ThemeProvider`.
+- **Font Size**: Live app-wide text scaling (`Small` 90%, `Medium` 100%, `Large` 112%, `Extra Large` 124%) applied via `MediaQuery.textScaler`.
+- **Language Selection**: English, Hindi (`हिन्दी`), Tamil (`தமிழ்`), and Malayalam (`മലയാളം`) with live greeting preview.
+- **Notification Preferences**: Toggles for Checklist Reminders, Document Renewal Alerts, and Portal Update Notices.
+- **Privacy & Data**: Toggles for Record Activity History (live-wired to `HistoryProvider.trackingEnabled`), Mask Sample Details, Offline-Only Mode, plus Clear Activity History and Reset All Settings to Defaults.
+- Accessible from the AppBar gear icon on every tab, **Profile → Application Settings**, or route `/settings`.
 
 ### User Profile (`/profile`)
 Offline-first profile module powered by `UserProfile` (`lib/models/user_profile.dart`), `ProfileStorageService` (`lib/services/profile_storage_service.dart`, persisted via `shared_preferences` under `filevia_user_profile_v1`), `ProfileProvider`, and `ProfileScreen`.

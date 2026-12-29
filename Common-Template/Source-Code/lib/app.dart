@@ -15,6 +15,7 @@ class FileviaApp extends StatefulWidget {
     this.savedProvider,
     this.historyProvider,
     this.profileProvider,
+    this.settingsProvider,
   });
 
   final ThemeProvider? themeProvider;
@@ -24,6 +25,7 @@ class FileviaApp extends StatefulWidget {
   final SavedDocumentsProvider? savedProvider;
   final HistoryProvider? historyProvider;
   final ProfileProvider? profileProvider;
+  final SettingsProvider? settingsProvider;
 
   @override
   State<FileviaApp> createState() => _FileviaAppState();
@@ -37,6 +39,7 @@ class _FileviaAppState extends State<FileviaApp> {
   late final SavedDocumentsProvider _savedProvider;
   late final HistoryProvider _historyProvider;
   late final ProfileProvider _profileProvider;
+  late final SettingsProvider _settingsProvider;
   late final bool _ownsThemeProvider;
   late final bool _ownsNavigationProvider;
   late final bool _ownsSearchProvider;
@@ -44,6 +47,7 @@ class _FileviaAppState extends State<FileviaApp> {
   late final bool _ownsSavedProvider;
   late final bool _ownsHistoryProvider;
   late final bool _ownsProfileProvider;
+  late final bool _ownsSettingsProvider;
 
   @override
   void initState() {
@@ -60,6 +64,8 @@ class _FileviaAppState extends State<FileviaApp> {
     _historyProvider = widget.historyProvider ?? HistoryProvider();
     _ownsProfileProvider = widget.profileProvider == null;
     _profileProvider = widget.profileProvider ?? ProfileProvider();
+    _ownsSettingsProvider = widget.settingsProvider == null;
+    _settingsProvider = widget.settingsProvider ?? SettingsProvider();
     _checklistProvider.onChecklistCompleted = (checklist) {
       _historyProvider.recordCompletedChecklist(
         checklistId: checklist.id,
@@ -81,6 +87,19 @@ class _FileviaAppState extends State<FileviaApp> {
     if (!_profileProvider.isLoaded) {
       _profileProvider.load();
     }
+    _initSettings();
+  }
+
+  Future<void> _initSettings() async {
+    if (!_settingsProvider.isLoaded) {
+      await _settingsProvider.load();
+    }
+    if (!mounted) return;
+    if (widget.themeProvider == null) {
+      _themeProvider.setThemeMode(_settingsProvider.settings.themeMode);
+    }
+    _historyProvider.trackingEnabled =
+        _settingsProvider.settings.saveActivityHistory;
   }
 
   @override
@@ -106,6 +125,9 @@ class _FileviaAppState extends State<FileviaApp> {
     if (_ownsProfileProvider) {
       _profileProvider.dispose();
     }
+    if (_ownsSettingsProvider) {
+      _settingsProvider.dispose();
+    }
     super.dispose();
   }
 
@@ -119,20 +141,30 @@ class _FileviaAppState extends State<FileviaApp> {
       savedProvider: _savedProvider,
       historyProvider: _historyProvider,
       profileProvider: _profileProvider,
+      settingsProvider: _settingsProvider,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _themeProvider,
+      listenable: Listenable.merge([_themeProvider, _settingsProvider]),
       builder: (context, _) {
+        final fontScale = _settingsProvider.settings.fontSize.scale;
+
         return MaterialApp(
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _themeProvider.themeMode,
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(textScaler: TextScaler.linear(fontScale)),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           initialRoute: AppRoutes.home,
           routes: {
             AppRoutes.home: (_) => MainShellScreen(
@@ -143,6 +175,7 @@ class _FileviaAppState extends State<FileviaApp> {
                   savedProvider: _savedProvider,
                   historyProvider: _historyProvider,
                   profileProvider: _profileProvider,
+                  settingsProvider: _settingsProvider,
                 ),
             AppRoutes.explore: (_) => _buildShellFor(AppDestination.explore),
             AppRoutes.saved: (_) => _buildShellFor(AppDestination.saved),
@@ -163,6 +196,11 @@ class _FileviaAppState extends State<FileviaApp> {
             AppRoutes.compareDocuments: (_) => const DocumentComparisonScreen(),
             AppRoutes.checklists: (_) => ChecklistsScreen(
                   checklistProvider: _checklistProvider,
+                ),
+            AppRoutes.settings: (_) => SettingsScreen(
+                  settingsProvider: _settingsProvider,
+                  themeProvider: _themeProvider,
+                  historyProvider: _historyProvider,
                 ),
           },
         );

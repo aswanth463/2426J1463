@@ -10,6 +10,108 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('SettingsProvider persists theme, language, font, notifications, and privacy',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+
+    final provider1 = SettingsProvider();
+    addTearDown(provider1.dispose);
+    await provider1.load();
+    expect(provider1.settings.themeMode, ThemeMode.system);
+    expect(provider1.settings.language, AppLanguage.english);
+    expect(provider1.settings.fontSize, FontSizeOption.medium);
+
+    await provider1.setThemeMode(ThemeMode.dark);
+    await provider1.setLanguage(AppLanguage.malayalam);
+    await provider1.setFontSize(FontSizeOption.large);
+    await provider1.setChecklistReminders(false);
+    await provider1.setUpdateNotices(true);
+    await provider1.setSaveActivityHistory(false);
+    await provider1.setMaskSensitiveExamples(true);
+
+    final provider2 = SettingsProvider();
+    addTearDown(provider2.dispose);
+    await provider2.load();
+    expect(provider2.settings.themeMode, ThemeMode.dark);
+    expect(provider2.settings.language, AppLanguage.malayalam);
+    expect(provider2.settings.fontSize, FontSizeOption.large);
+    expect(provider2.settings.checklistRemindersEnabled, isFalse);
+    expect(provider2.settings.updateNoticesEnabled, isTrue);
+    expect(provider2.settings.saveActivityHistory, isFalse);
+    expect(provider2.settings.maskSensitiveExamples, isTrue);
+
+    await provider2.resetToDefaults();
+    expect(provider2.settings.themeMode, ThemeMode.system);
+    expect(provider2.settings.language, AppLanguage.english);
+  });
+
+  testWidgets('SettingsScreen updates theme, language, font scale, and privacy',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settingsProvider = SettingsProvider();
+    final themeProvider = ThemeProvider();
+    final historyProvider = HistoryProvider();
+    addTearDown(settingsProvider.dispose);
+    addTearDown(themeProvider.dispose);
+    addTearDown(historyProvider.dispose);
+    await settingsProvider.load();
+    await historyProvider.load();
+
+    await tester.pumpWidget(
+      FileviaApp(
+        settingsProvider: settingsProvider,
+        themeProvider: themeProvider,
+        historyProvider: historyProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Settings from AppBar gear icon
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Appearance & Text Size'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('Notification Preferences'), findsOneWidget);
+    expect(find.text('Privacy & Data'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Switch theme to Dark
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(themeProvider.themeMode, ThemeMode.dark);
+    expect(settingsProvider.settings.themeMode, ThemeMode.dark);
+
+    // Switch font size to Large (1.12x)
+    await tester.tap(find.text('Large'));
+    await tester.pumpAndSettle();
+    expect(settingsProvider.settings.fontSize, FontSizeOption.large);
+    expect(find.text('Large (112%)'), findsOneWidget);
+
+    // Switch language to Hindi
+    await tester.ensureVisible(find.text('Hindi (हिन्दी)'));
+    await tester.tap(find.text('Hindi (हिन्दी)'));
+    await tester.pumpAndSettle();
+    expect(settingsProvider.settings.language, AppLanguage.hindi);
+    expect(find.text('Active language: Hindi'), findsOneWidget);
+
+    // Toggle Record Activity History off -> disables HistoryProvider tracking
+    await tester.ensureVisible(find.text('Record Activity History'));
+    await tester.tap(find.text('Record Activity History'));
+    await tester.pumpAndSettle();
+    expect(settingsProvider.settings.saveActivityHistory, isFalse);
+    expect(historyProvider.trackingEnabled, isFalse);
+    await historyProvider.recordSearch('should-not-record');
+    expect(historyProvider.entries, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   test('ProfileProvider validates inputs and persists profile locally',
       () async {
     SharedPreferences.setMockInitialValues({});
