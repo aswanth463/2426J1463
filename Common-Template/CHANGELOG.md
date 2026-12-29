@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8e2629a] - 2026-12-29 14:37:57 IST
+
+- **Progression**: `b9d433a` --> `7421851` --> `8e2629a`
+- **Old Commit Hash**: `b9d433a`
+- **New Commit Hash**: `8e2629a`
+- **Timestamp (IST)**: `2026-12-29 14:37:57 IST`
+- **Commit Message**: `feat(categories): add 5-category document directory and detail navigation`
+
+### Progression Summary
+Added `DocumentCategoryItem` and `CategoryDocumentItem` models (`lib/models/document_category.dart`) and `DocumentCategoryCatalog` (`lib/services/document_category_catalog.dart`) organizing 20 documents into Identity, Education, Financial, Address Proof, and Government Certificates.
+Built `DocumentCategoriesScreen` with search, category filter chips, grouped icon/description cards, and responsive 1-col / 2-col document rows, plus `CategoryDocumentDetailScreen` for guide documents.
+Linked documents matching the 8 central government portals directly to `GovernmentServiceDetailScreen`, and wired `/document-categories` from Home (`See all`) and Profile (`Document Categories`).
+Updated `README.md` and `widget_test.dart`; verified `flutter analyze` (0 issues) and `flutter test` (12/12 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__14-00-50.log` (210 bytes, 2 window transitions).
+It grew by 16 bytes since the previous commit, reflecting only brief confirmation input rather than manual edits to the 13 category files.
+All active and rotated session log files remain local and unstaged in the working tree.
+No secret or credential patterns are referenced in the committed changes.
+
+---
+
 ## [b9d433a] - 2026-12-29 14:34:13 IST
 
 - **Progression**: `0f03f17` --> `b3074b6` --> `b9d433a`
