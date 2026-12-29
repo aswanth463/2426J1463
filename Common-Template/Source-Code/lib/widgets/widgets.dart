@@ -1,4 +1,5 @@
 export 'category_tile.dart';
+export 'document_guidance_view.dart';
 export 'document_list_tile.dart';
 export 'empty_state_view.dart';
 export 'icon_tile.dart';

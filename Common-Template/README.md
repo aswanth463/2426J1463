@@ -27,6 +27,7 @@ Common-Template/
 │   │   ├── models/                 # Immutable domain models
 │   │   │   ├── document_category.dart
 │   │   │   ├── document_entry.dart
+│   │   │   ├── document_guidance.dart
 │   │   │   ├── file_item.dart
 │   │   │   ├── government_service.dart
 │   │   │   ├── naming_request.dart
@@ -50,8 +51,9 @@ Common-Template/
 │   │   │   ├── saved_documents_screen.dart
 │   │   │   ├── search_screen.dart
 │   │   │   └── screens.dart
-│   │   ├── services/               # Service catalogs, naming & search engines
+│   │   ├── services/               # Service catalogs, guidance, naming & search
 │   │   │   ├── document_category_catalog.dart
+│   │   │   ├── document_guidance_service.dart
 │   │   │   ├── document_naming_service.dart
 │   │   │   ├── document_search_service.dart
 │   │   │   ├── government_service_catalog.dart
@@ -59,6 +61,7 @@ Common-Template/
 │   │   │   └── services.dart
 │   │   └── widgets/                # Reusable rounded card, badge, icon & layout components
 │   │       ├── category_tile.dart
+│   │       ├── document_guidance_view.dart
 │   │       ├── document_list_tile.dart
 │   │       ├── empty_state_view.dart
 │   │       ├── icon_tile.dart
@@ -99,6 +102,12 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### Detailed Document Guidance Screens
+Both `GovernmentServiceDetailScreen` and `CategoryDocumentDetailScreen` now render the shared `DocumentGuidanceView` powered by `DocumentGuidance` (`lib/models/document_guidance.dart`) and `DocumentGuidanceService` (`lib/services/document_guidance_service.dart`):
+- Displays **Document Purpose**, **Required Information**, numbered **Preparation Steps**, copyable **Naming Examples** (with a one-tap **Try in Naming Helper** prefill action), **Accepted Formats**, and **Official Application Links**.
+- Includes an explicit label legend distinguishing **`Verified Info`** (green — official portal URLs and issuing authorities), **`Example Only`** (amber — placeholder filenames using `"Arjun Kumar"`), and **`General Guidance`** (blue — non-central preparation tips and format notes).
+- Never fabricates official URLs for non-central category documents (`Not Listed` notice pointing to the issuing authority).
 
 ### Document Naming Helper (`/naming-helper`)
 Filevia's flagship tool (`DocumentNamingHelperScreen`, `DocumentNamingService`, `lib/models/naming_request.dart`) generates clean, filesystem-safe, meaningfully structured filenames from:

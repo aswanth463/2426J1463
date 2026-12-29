@@ -9,6 +9,66 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('DocumentGuidanceService distinguishes verified services from guides', () {
+    for (final service in GovernmentServiceCatalog.services) {
+      final g = DocumentGuidanceService.fromGovernmentService(service);
+      expect(g.isOfficialSourceVerified, isTrue);
+      expect(g.purpose, isNotEmpty);
+      expect(g.requiredInformation, isNotEmpty);
+      expect(g.preparationSteps, isNotEmpty);
+      expect(g.namingExamples.length, 3);
+      expect(g.acceptedFormats, isNotEmpty);
+      expect(g.officialLinks, isNotEmpty);
+    }
+
+    final guideDoc = DocumentCategoryCatalog.categories
+        .firstWhere((c) => c.id == 'education')
+        .documents
+        .first;
+    final guide = DocumentGuidanceService.fromCategoryDocument(guideDoc);
+    expect(guide.isOfficialSourceVerified, isFalse);
+    expect(guide.officialLinks, isEmpty);
+    expect(guide.namingExamples.length, 3);
+    expect(guide.preparationSteps, isNotEmpty);
+  });
+
+  testWidgets('Guidance screen separates verified info from examples and opens Naming Helper',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final navProvider = NavigationProvider(
+      initialDestination: AppDestination.explore,
+    );
+    addTearDown(navProvider.dispose);
+
+    await tester.pumpWidget(FileviaApp(navigationProvider: navProvider));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Aadhaar').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verified Official Source'), findsOneWidget);
+    expect(find.text('Example Only'), findsWidgets);
+    expect(find.text('Document Purpose'), findsOneWidget);
+    expect(find.text('Required Information'), findsOneWidget);
+    expect(find.text('Preparation Steps'), findsOneWidget);
+    expect(find.text('Naming Examples'), findsOneWidget);
+    expect(find.text('Accepted Formats'), findsOneWidget);
+    expect(find.text('Official Application Links'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Tap Try in Naming Helper -> opens prefilled helper screen
+    await tester.ensureVisible(find.text('Try in Naming Helper'));
+    await tester.tap(find.text('Try in Naming Helper'));
+    await tester.pumpAndSettle();
+    expect(find.text('Document Naming Helper'), findsOneWidget);
+    expect(find.text('2026_Aadhaar_ID_Proof_KYC.pdf'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   test('DocumentNamingService generates clean filenames across all 4 styles', () {
     const req = DocumentNamingRequest(
       documentName: 'Aadhaar: Card?.pdf',
@@ -237,8 +297,10 @@ void main() {
     await tester.ensureVisible(find.text('10th / SSLC Marksheet'));
     await tester.tap(find.text('10th / SSLC Marksheet'));
     await tester.pumpAndSettle();
-    expect(find.text('Recommended Format'), findsOneWidget);
-    expect(find.text('Checklist & Storage Tips'), findsOneWidget);
+    expect(find.text('General Guidance'), findsWidgets);
+    expect(find.text('Preparation Steps'), findsOneWidget);
+    expect(find.text('Naming Examples'), findsOneWidget);
+    expect(find.text('Accepted Formats'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

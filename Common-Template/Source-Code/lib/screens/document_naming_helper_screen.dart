@@ -9,7 +9,12 @@ import '../widgets/widgets.dart';
 /// Filevia's flagship Document Naming Helper allowing users to generate clean,
 /// organized, filesystem-safe filenames with live preview and clipboard copy.
 class DocumentNamingHelperScreen extends StatefulWidget {
-  const DocumentNamingHelperScreen({super.key});
+  const DocumentNamingHelperScreen({
+    super.key,
+    this.initialRequest,
+  });
+
+  final DocumentNamingRequest? initialRequest;
 
   @override
   State<DocumentNamingHelperScreen> createState() =>
@@ -18,16 +23,36 @@ class DocumentNamingHelperScreen extends StatefulWidget {
 
 class _DocumentNamingHelperScreenState
     extends State<DocumentNamingHelperScreen> {
-  final TextEditingController _docNameController = TextEditingController();
-  final TextEditingController _personNameController = TextEditingController();
-  final TextEditingController _yearController = TextEditingController(
-    text: DateTime.now().year.toString(),
-  );
-  final TextEditingController _purposeController = TextEditingController();
+  late final TextEditingController _docNameController;
+  late final TextEditingController _personNameController;
+  late final TextEditingController _yearController;
+  late final TextEditingController _purposeController;
 
-  String _selectedType = 'ID Proof';
-  NamingStyle _selectedStyle = NamingStyle.organized;
-  FileExtensionOption _selectedExtension = FileExtensionOption.pdf;
+  late String _selectedType;
+  late NamingStyle _selectedStyle;
+  late FileExtensionOption _selectedExtension;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialRequest;
+    _docNameController = TextEditingController(text: initial?.documentName ?? '');
+    _personNameController =
+        TextEditingController(text: initial?.personName ?? '');
+    _yearController = TextEditingController(
+      text: (initial != null && initial.issueYear.isNotEmpty)
+          ? initial.issueYear
+          : DateTime.now().year.toString(),
+    );
+    _purposeController = TextEditingController(text: initial?.purpose ?? '');
+    _selectedType = (initial != null &&
+            DocumentNamingService.documentTypeOptions
+                .contains(initial.documentType))
+        ? initial.documentType
+        : 'ID Proof';
+    _selectedStyle = initial?.style ?? NamingStyle.organized;
+    _selectedExtension = initial?.fileExtension ?? FileExtensionOption.pdf;
+  }
 
   @override
   void dispose() {
