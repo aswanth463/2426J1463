@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:filevia/app.dart';
 import 'package:filevia/constants/constants.dart';
@@ -9,6 +10,85 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('ChecklistProvider persists checklists and progress locally', () async {
+    SharedPreferences.setMockInitialValues({});
+
+    final provider1 = ChecklistProvider();
+    addTearDown(provider1.dispose);
+    await provider1.loadChecklists();
+    expect(provider1.totalChecklists, 2);
+
+    final created = await provider1.createChecklist(
+      title: 'Passport Renewal',
+      purpose: 'Appointment prep',
+      initialDocumentTitles: ['Passport', 'Aadhaar'],
+    );
+    expect(created.totalCount, 2);
+    expect(created.completedCount, 0);
+
+    await provider1.toggleItem(created.id, created.items.first.id);
+    await provider1.addItem(created.id, title: 'PAN', note: 'Optional backup');
+
+    // Fresh provider instance reads persisted state back from SharedPreferences
+    final provider2 = ChecklistProvider();
+    addTearDown(provider2.dispose);
+    await provider2.loadChecklists();
+    final reloaded = provider2.findById(created.id);
+    expect(reloaded, isNotNull);
+    expect(reloaded!.title, 'Passport Renewal');
+    expect(reloaded.totalCount, 3);
+    expect(reloaded.completedCount, 1);
+    expect(reloaded.items.last.title, 'PAN');
+  });
+
+  testWidgets('ChecklistsScreen creates, checks off, and edits documents',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final checklistProvider = ChecklistProvider();
+    addTearDown(checklistProvider.dispose);
+    await checklistProvider.loadChecklists();
+
+    await tester.pumpWidget(
+      FileviaApp(checklistProvider: checklistProvider),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Checklists from Home Quick Actions
+    await tester.ensureVisible(find.text('Checklists'));
+    await tester.tap(find.text('Checklists'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Document Checklists'), findsOneWidget);
+    expect(find.text('Overall Progress'), findsOneWidget);
+    expect(find.text('Bank & KYC Verification'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Open starter checklist and toggle an unchecked item
+    await tester.tap(find.text('Bank & KYC Verification'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 3 documents ready'), findsOneWidget);
+
+    await tester.tap(find.text('PAN'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 3 documents ready'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Add a new document via FAB dialog
+    await tester.tap(find.text('Add Document'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Passport');
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passport'), findsOneWidget);
+    expect(find.text('2 of 4 documents ready'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('DocumentComparisonScreen compares 2+ documents side-by-side',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);

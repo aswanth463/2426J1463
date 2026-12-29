@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../providers/providers.dart';
 import '../services/services.dart';
 import '../widgets/widgets.dart';
+import 'checklists_screen.dart';
 import 'document_categories_screen.dart';
 import 'document_comparison_screen.dart';
 import 'document_naming_helper_screen.dart';
@@ -19,11 +20,13 @@ class HomeScreen extends StatefulWidget {
     required this.themeProvider,
     required this.navigationProvider,
     required this.searchProvider,
+    required this.checklistProvider,
   });
 
   final ThemeProvider themeProvider;
   final NavigationProvider navigationProvider;
   final SearchProvider searchProvider;
+  final ChecklistProvider checklistProvider;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -356,7 +359,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: 'Jump directly to key Filevia tools and sections.',
               ),
               const SizedBox(height: AppConstants.spacingMd),
-              _QuickActionsGrid(navigationProvider: nav),
+              _QuickActionsGrid(
+                navigationProvider: nav,
+                checklistProvider: widget.checklistProvider,
+              ),
               const SizedBox(height: AppConstants.spacingXl),
               SectionHeader(
                 title: 'Government Service Categories',
@@ -587,19 +593,31 @@ class _WelcomeBanner extends StatelessWidget {
 }
 
 class _QuickActionsGrid extends StatelessWidget {
-  const _QuickActionsGrid({required this.navigationProvider});
+  const _QuickActionsGrid({
+    required this.navigationProvider,
+    required this.checklistProvider,
+  });
 
   final NavigationProvider navigationProvider;
+  final ChecklistProvider checklistProvider;
 
   @override
   Widget build(BuildContext context) {
     final actions = [
       (
-        icon: Icons.explore_outlined,
-        label: 'Browse',
-        caption: 'All services',
+        icon: Icons.checklist_rounded,
+        label: 'Checklists',
+        caption: 'Track progress',
         tone: AppTone.primary,
-        onTap: () => navigationProvider.openExplore(category: 'All', query: ''),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ChecklistsScreen(
+                checklistProvider: checklistProvider,
+              ),
+            ),
+          );
+        },
       ),
       (
         icon: Icons.bookmark_outline_rounded,

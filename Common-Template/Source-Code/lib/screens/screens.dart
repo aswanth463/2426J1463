@@ -1,4 +1,6 @@
 export 'category_document_detail_screen.dart';
+export 'checklist_detail_screen.dart';
+export 'checklists_screen.dart';
 export 'document_categories_screen.dart';
 export 'document_comparison_screen.dart';
 export 'document_naming_helper_screen.dart';

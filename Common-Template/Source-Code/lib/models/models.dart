@@ -1,4 +1,5 @@
 export 'document_category.dart';
+export 'document_checklist.dart';
 export 'document_entry.dart';
 export 'document_guidance.dart';
 export 'file_item.dart';

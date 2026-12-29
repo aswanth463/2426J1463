@@ -26,6 +26,7 @@ Common-Template/
 │   │   │   └── constants.dart
 │   │   ├── models/                 # Immutable domain models
 │   │   │   ├── document_category.dart
+│   │   │   ├── document_checklist.dart
 │   │   │   ├── document_entry.dart
 │   │   │   ├── document_guidance.dart
 │   │   │   ├── file_item.dart
@@ -34,12 +35,15 @@ Common-Template/
 │   │   │   ├── search_result.dart
 │   │   │   └── models.dart
 │   │   ├── providers/              # State management (ChangeNotifier)
+│   │   │   ├── checklist_provider.dart
 │   │   │   ├── navigation_provider.dart
 │   │   │   ├── search_provider.dart
 │   │   │   ├── theme_provider.dart
 │   │   │   └── providers.dart
 │   │   ├── screens/                # Shell & full-page feature screens
 │   │   │   ├── category_document_detail_screen.dart
+│   │   │   ├── checklist_detail_screen.dart
+│   │   │   ├── checklists_screen.dart
 │   │   │   ├── document_categories_screen.dart
 │   │   │   ├── document_comparison_screen.dart
 │   │   │   ├── document_naming_helper_screen.dart
@@ -52,7 +56,8 @@ Common-Template/
 │   │   │   ├── saved_documents_screen.dart
 │   │   │   ├── search_screen.dart
 │   │   │   └── screens.dart
-│   │   ├── services/               # Service catalogs, guidance, naming & search
+│   │   ├── services/               # Service catalogs, storage, guidance, naming & search
+│   │   │   ├── checklist_storage_service.dart
 │   │   │   ├── document_category_catalog.dart
 │   │   │   ├── document_guidance_service.dart
 │   │   │   ├── document_naming_service.dart
@@ -103,6 +108,14 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### Interactive Document Checklists (`/checklists`)
+Offline-first checklist tracker powered by `DocumentChecklist` / `ChecklistItem` (`lib/models/document_checklist.dart`), `ChecklistStorageService` (`lib/services/checklist_storage_service.dart`, persisted via `shared_preferences`), `ChecklistProvider`, `ChecklistsScreen`, and `ChecklistDetailScreen`.
+- Create blank checklists or start from quick templates (**Passport Renewal**, **Driving Licence**).
+- Add documents (with quick government-service chips), mark items completed, edit checklist titles/purposes and item notes, delete items/checklists, and track per-checklist and overall progress bars.
+- All changes persist automatically on-device across restarts.
+- Ships with 2 helpful starter checklists on first launch (**Bank & KYC Verification**, **Scholarship Application**).
+- Accessible from **Home → Checklists**, **Profile → Document Checklists**, or route `/checklists`.
 
 ### Document Comparison (`/compare-documents`)
 `DocumentComparisonScreen` lets users select two or more of the 8 verified government documents and compares them side-by-side in a horizontally scrollable table covering **Category**, **Issuing Authority**, **Purpose**, **Required Documents**, **Validity**, **Accepted Formats**, **Common Usage**, and **Official Portals**.

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/constants.dart';
 import '../providers/providers.dart';
 import '../widgets/widgets.dart';
+import 'checklists_screen.dart';
 import 'document_categories_screen.dart';
 import 'document_comparison_screen.dart';
 import 'document_naming_helper_screen.dart';
@@ -13,10 +14,12 @@ class ProfileScreen extends StatelessWidget {
     super.key,
     required this.themeProvider,
     required this.navigationProvider,
+    required this.checklistProvider,
   });
 
   final ThemeProvider themeProvider;
   final NavigationProvider navigationProvider;
+  final ChecklistProvider checklistProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -140,6 +143,29 @@ class ProfileScreen extends StatelessWidget {
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => navigationProvider
                           .selectDestination(AppDestination.history),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      leading: const IconTile(
+                        icon: Icons.checklist_rounded,
+                        tone: AppTone.success,
+                        size: 40,
+                        iconSize: AppConstants.iconSm,
+                      ),
+                      title: const Text('Document Checklists'),
+                      subtitle: const Text(
+                        'Create checklists & track progress offline',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ChecklistsScreen(
+                              checklistProvider: checklistProvider,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     const Divider(),
                     ListTile(
