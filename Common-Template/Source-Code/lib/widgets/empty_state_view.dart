@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/constants.dart';
+import 'icon_tile.dart';
 
 /// Reusable centered placeholder shown when a list or section has no content.
 class EmptyStateView extends StatelessWidget {
@@ -29,10 +30,10 @@ class EmptyStateView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 56,
-                color: theme.colorScheme.primary,
+              IconTile(
+                icon: icon,
+                size: 64,
+                iconSize: AppConstants.iconLg,
               ),
               const SizedBox(height: AppConstants.spacingMd),
               Text(
@@ -44,9 +45,7 @@ class EmptyStateView extends StatelessWidget {
                 const SizedBox(height: AppConstants.spacingSm),
                 Text(
                   message!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                  style: theme.textTheme.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
               ],

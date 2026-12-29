@@ -16,11 +16,13 @@ Common-Template/
 │   ├── lib/
 │   │   ├── main.dart               # Entry point (launches FileviaApp)
 │   │   ├── app.dart                # Root MaterialApp, themes, routes, state wiring
-│   │   ├── constants/              # Design tokens, app constants, routes, Material 3 themes
+│   │   ├── constants/              # Design tokens, typography, breakpoints, routes, themes
+│   │   │   ├── app_breakpoints.dart
 │   │   │   ├── app_colors.dart
 │   │   │   ├── app_constants.dart
 │   │   │   ├── app_routes.dart
 │   │   │   ├── app_theme.dart
+│   │   │   ├── app_typography.dart
 │   │   │   └── constants.dart
 │   │   ├── models/                 # Immutable domain models
 │   │   │   ├── file_item.dart
@@ -34,8 +36,14 @@ Common-Template/
 │   │   ├── services/               # Storage & platform service contracts
 │   │   │   ├── storage_service.dart
 │   │   │   └── services.dart
-│   │   └── widgets/                # Reusable UI components
+│   │   └── widgets/                # Reusable rounded card, badge, icon & layout components
 │   │       ├── empty_state_view.dart
+│   │       ├── icon_tile.dart
+│   │       ├── responsive_container.dart
+│   │       ├── section_header.dart
+│   │       ├── service_card.dart
+│   │       ├── status_badge.dart
+│   │       ├── surface_card.dart
 │   │       └── widgets.dart
 │   ├── test/
 │   │   └── widget_test.dart        # Starter widget smoke tests
@@ -48,6 +56,41 @@ Common-Template/
 ├── opencode.json                   # OpenCode skill & command wiring
 └── PROMPT.md                       # 5-step project build prompt
 ```
+
+## UI Design System
+
+Filevia uses a modern, government-services inspired Material 3 design system in both **light** and **dark** modes, built to stay crisp and offline-first.
+
+### Color Palette (`lib/constants/app_colors.dart`)
+| Token | Light | Dark | Role |
+| :--- | :--- | :--- | :--- |
+| Primary Navy | `#0F2942` | `#7AB3E8` | AppBar, primary buttons, focal icons |
+| Civic Slate | `#2E6B8A` | `#67B8D4` | Secondary accents & highlights |
+| Seal Gold | `#C98A1C` | `#E3A93A` | Tertiary accent |
+| Background | `#F4F6FA` | `#0A1624` | Light cool-gray / deep navy canvas |
+| Surface / Card | `#FFFFFF` | `#112236` | Pure white / elevated navy rounded cards |
+| Border | `#D7E0EB` | `#25415E` | Crisp 1px card & input borders |
+| Success / Warning / Error / Info | `#146C43` / `#9A5B00` / `#B42318` / `#175CD3` | High-contrast dark tones | Accessible status badges & icon tiles |
+
+### Typography & Spacing
+- **Typography** (`lib/constants/app_typography.dart`): Offline-first sans-serif scale (`Segoe UI`, `Roboto`, `Helvetica Neue`, `Arial`) with clear hierarchy from `displaySmall` (32px bold) down to `labelSmall` (11px medium) and 1.5 body line height.
+- **Spacing & Radii** (`lib/constants/app_constants.dart`): 4px spacing grid (`4, 8, 16, 24, 32, 48`), rounded cards (`16px`), inputs/buttons (`12px`), hero banner (`20px`), and pill badges (`999px`).
+
+### Responsive Breakpoints (`lib/constants/app_breakpoints.dart`)
+| Class | Width | Grid Columns | Horizontal Padding |
+| :--- | :--- | :--- | :--- |
+| Compact (mobile) | `< 600px` | 1 | `16px` |
+| Medium (tablet) | `600px – 1023px` | 2 | `24px` |
+| Expanded (desktop/web) | `≥ 1024px` | 3 | `32px` (max content width `1200px`) |
+
+### Reusable Components (`lib/widgets/`)
+- `SurfaceCard` — rounded bordered white/navy card with optional tap ink ripple.
+- `ServiceCard` — quick-access card with `IconTile`, title, description, and optional `StatusBadge`.
+- `IconTile` — rounded-square semantic icon container (`AppTone`: primary, secondary, success, warning, error, info).
+- `StatusBadge` — accessible pill badge with icon + soft tinted background.
+- `SectionHeader` — consistent heading, subtitle, and optional trailing action.
+- `ResponsiveContainer` — centered max-width wrapper with breakpoint-aware padding.
+- `EmptyStateView` — centered placeholder built with `IconTile` and design tokens.
 
 ## Architecture Conventions
 
