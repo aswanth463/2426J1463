@@ -56,6 +56,7 @@ Common-Template/
 │   │   │   ├── history_screen.dart
 │   │   │   ├── home_screen.dart
 │   │   │   ├── main_shell_screen.dart
+│   │   │   ├── pdf_preview_screen.dart
 │   │   │   ├── profile_screen.dart
 │   │   │   ├── saved_documents_screen.dart
 │   │   │   ├── search_screen.dart
@@ -68,6 +69,7 @@ Common-Template/
 │   │   │   ├── document_search_service.dart
 │   │   │   ├── government_service_catalog.dart
 │   │   │   ├── history_storage_service.dart
+│   │   │   ├── pdf_report_service.dart
 │   │   │   ├── saved_documents_storage_service.dart
 │   │   │   ├── storage_service.dart
 │   │   │   └── services.dart
@@ -114,6 +116,12 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### PDF Report Generation (`pdf` & `printing`)
+Implemented via `PdfReportService` (`lib/services/pdf_report_service.dart`) and `PdfPreviewScreen` (`lib/screens/pdf_preview_screen.dart`).
+- Generates clean, government-services styled A4 PDF reports for both **Document Guidance** pages (`Export PDF Report` button on every guidance screen) and **Document Naming Helper** results (`Export PDF` button on the preview card).
+- Preserves clear **`Verified Info`**, **`Example Only`**, and **`General Guidance`** badges, numbered preparation steps, structured tables, navy headers, and page footers.
+- Built-in in-app preview screen supports **save/print** and **share** across Android and Web.
 
 ### Activity History (`/history`)
 Offline-first activity ledger powered by `ActivityEntry` / `ActivityType` (`lib/models/activity_entry.dart`), `HistoryStorageService` (`lib/services/history_storage_service.dart`, persisted via `shared_preferences` under `filevia_activity_history_v1`), `HistoryProvider`, and `HistoryScreen`.

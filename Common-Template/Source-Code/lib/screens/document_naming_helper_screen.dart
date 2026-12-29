@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../providers/providers.dart';
 import '../services/services.dart';
 import '../widgets/widgets.dart';
+import 'pdf_preview_screen.dart';
 
 /// Filevia's flagship Document Naming Helper allowing users to generate clean,
 /// organized, filesystem-safe filenames with live preview and clipboard copy.
@@ -166,6 +167,21 @@ class _DocumentNamingHelperScreenState
                     recordFileName: preview.fileName,
                     styleLabel: preview.style.label,
                   ),
+                  onExportPdf: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PdfPreviewScreen(
+                          title: 'Naming Report PDF',
+                          fileName: '${preview.fileName}_Report.pdf',
+                          buildPdf: () => PdfReportService.buildNamingReportPdf(
+                            request: request,
+                            primaryResult: preview,
+                            alternatives: alternatives,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: AppConstants.spacingLg),
                 const SectionHeader(
@@ -436,11 +452,13 @@ class _LivePreviewCard extends StatelessWidget {
     required this.result,
     required this.onCopyFileName,
     required this.onCopyFullPath,
+    required this.onExportPdf,
   });
 
   final GeneratedFileName result;
   final VoidCallback onCopyFileName;
   final VoidCallback onCopyFullPath;
+  final VoidCallback onExportPdf;
 
   @override
   Widget build(BuildContext context) {
@@ -559,6 +577,15 @@ class _LivePreviewCard extends StatelessWidget {
                 onPressed: onCopyFullPath,
                 icon: const Icon(Icons.folder_copy_outlined, size: 18),
                 label: const Text('Copy Full Path'),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
+                ),
+                onPressed: onExportPdf,
+                icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                label: const Text('Export PDF'),
               ),
             ],
           ),

@@ -10,6 +10,47 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('PdfReportService generates valid PDF bytes for guidance and naming',
+      () async {
+    final aadhaar = GovernmentServiceCatalog.findById('aadhaar')!;
+    final guidance = DocumentGuidanceService.fromGovernmentService(aadhaar);
+    final guidanceBytes = await PdfReportService.buildGuidancePdf(guidance);
+    expect(guidanceBytes, isNotEmpty);
+    expect(String.fromCharCodes(guidanceBytes.take(5)), '%PDF-');
+
+    final guideDoc = DocumentCategoryCatalog.categories
+        .firstWhere((c) => c.id == 'education')
+        .documents
+        .first;
+    final guidePdfBytes = await PdfReportService.buildGuidancePdf(
+      DocumentGuidanceService.fromCategoryDocument(guideDoc),
+    );
+    expect(guidePdfBytes, isNotEmpty);
+    expect(String.fromCharCodes(guidePdfBytes.take(5)), '%PDF-');
+
+    const req = DocumentNamingRequest(
+      documentName: 'Aadhaar',
+      personName: 'Arjun Kumar',
+      documentType: 'ID Proof',
+      issueYear: '2026',
+      purpose: 'KYC',
+    );
+    final primary = DocumentNamingService.generate(req);
+    final alts = DocumentNamingService.generateAllStyles(req);
+    final namingBytes = await PdfReportService.buildNamingReportPdf(
+      request: req,
+      primaryResult: primary,
+      alternatives: alts,
+    );
+    expect(namingBytes, isNotEmpty);
+    expect(String.fromCharCodes(namingBytes.take(5)), '%PDF-');
+
+    expect(
+      PdfReportService.safePdfFileName('Aadhaar: Guidance/2026'),
+      'Aadhaar_Guidance2026.pdf',
+    );
+  });
+
   test('HistoryProvider persists all 4 activity types locally', () async {
     SharedPreferences.setMockInitialValues({});
 

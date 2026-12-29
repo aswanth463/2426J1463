@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/constants.dart';
 import '../models/models.dart';
 import '../screens/document_naming_helper_screen.dart';
+import '../screens/pdf_preview_screen.dart';
+import '../services/pdf_report_service.dart';
 import 'icon_tile.dart';
 import 'responsive_container.dart';
 import 'section_header.dart';
@@ -102,6 +104,23 @@ class DocumentGuidanceView extends StatelessWidget {
                               : Icons.info_outline_rounded,
                         ),
                       ],
+                    ),
+                    const SizedBox(height: AppConstants.spacingMd),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => PdfPreviewScreen(
+                              title: '${guidance.title} PDF',
+                              fileName: '${guidance.title}_Guidance_Report.pdf',
+                              buildPdf: () =>
+                                  PdfReportService.buildGuidancePdf(guidance),
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                      label: const Text('Export PDF Report'),
                     ),
                   ],
                 ),
