@@ -16,11 +16,13 @@ class SearchScreen extends StatefulWidget {
     super.key,
     required this.searchProvider,
     this.savedProvider,
+    this.historyProvider,
     this.initialQuery,
   });
 
   final SearchProvider searchProvider;
   final SavedDocumentsProvider? savedProvider;
+  final HistoryProvider? historyProvider;
   final String? initialQuery;
 
   @override
@@ -37,6 +39,9 @@ class _SearchScreenState extends State<SearchScreen> {
     final startQuery = widget.initialQuery?.trim();
     if (startQuery != null && startQuery.isNotEmpty) {
       widget.searchProvider.submitQuery(startQuery);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        widget.historyProvider?.recordSearch(startQuery);
+      });
     }
     _controller = TextEditingController(text: widget.searchProvider.query);
     _focusNode = FocusNode();
@@ -57,6 +62,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
     if (recordRecent) {
       widget.searchProvider.submitQuery(trimmed);
+      widget.historyProvider?.recordSearch(trimmed);
     } else {
       widget.searchProvider.setQuery(trimmed);
     }
@@ -83,6 +89,7 @@ class _SearchScreenState extends State<SearchScreen> {
           builder: (_) => GovernmentServiceDetailScreen(
             service: item.service!,
             savedProvider: widget.savedProvider,
+            historyProvider: widget.historyProvider,
           ),
         ),
       );
@@ -96,6 +103,7 @@ class _SearchScreenState extends State<SearchScreen> {
           builder: (_) => CategoryDocumentDetailScreen(
             document: doc,
             savedProvider: widget.savedProvider,
+            historyProvider: widget.historyProvider,
           ),
         ),
       );

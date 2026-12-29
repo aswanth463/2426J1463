@@ -1,3 +1,4 @@
+export 'activity_entry.dart';
 export 'document_category.dart';
 export 'document_checklist.dart';
 export 'document_entry.dart';

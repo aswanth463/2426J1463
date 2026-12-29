@@ -15,10 +15,12 @@ class DocumentCategoriesScreen extends StatefulWidget {
     super.key,
     this.initialCategoryId = 'all',
     this.savedProvider,
+    this.historyProvider,
   });
 
   final String initialCategoryId;
   final SavedDocumentsProvider? savedProvider;
+  final HistoryProvider? historyProvider;
 
   @override
   State<DocumentCategoriesScreen> createState() =>
@@ -51,6 +53,7 @@ class _DocumentCategoriesScreenState extends State<DocumentCategoriesScreen> {
             builder: (_) => GovernmentServiceDetailScreen(
               service: service,
               savedProvider: widget.savedProvider,
+              historyProvider: widget.historyProvider,
             ),
           ),
         );
@@ -63,6 +66,7 @@ class _DocumentCategoriesScreenState extends State<DocumentCategoriesScreen> {
         builder: (_) => CategoryDocumentDetailScreen(
           document: item,
           savedProvider: widget.savedProvider,
+          historyProvider: widget.historyProvider,
         ),
       ),
     );

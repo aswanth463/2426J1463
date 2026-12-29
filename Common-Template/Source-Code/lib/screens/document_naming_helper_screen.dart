@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../constants/constants.dart';
 import '../models/models.dart';
+import '../providers/providers.dart';
 import '../services/services.dart';
 import '../widgets/widgets.dart';
 
@@ -12,9 +13,11 @@ class DocumentNamingHelperScreen extends StatefulWidget {
   const DocumentNamingHelperScreen({
     super.key,
     this.initialRequest,
+    this.historyProvider,
   });
 
   final DocumentNamingRequest? initialRequest;
+  final HistoryProvider? historyProvider;
 
   @override
   State<DocumentNamingHelperScreen> createState() =>
@@ -73,8 +76,19 @@ class _DocumentNamingHelperScreenState
         fileExtension: _selectedExtension,
       );
 
-  Future<void> _copyText(String value, String message) async {
+  Future<void> _copyText(
+    String value,
+    String message, {
+    String? recordFileName,
+    String styleLabel = '',
+  }) async {
     await Clipboard.setData(ClipboardData(text: value));
+    if (recordFileName != null) {
+      await widget.historyProvider?.recordGeneratedFilename(
+        fileName: recordFileName,
+        styleLabel: styleLabel,
+      );
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -143,10 +157,14 @@ class _DocumentNamingHelperScreenState
                   onCopyFileName: () => _copyText(
                     preview.fileName,
                     'Copied filename: ${preview.fileName}',
+                    recordFileName: preview.fileName,
+                    styleLabel: preview.style.label,
                   ),
                   onCopyFullPath: () => _copyText(
                     preview.fullPath,
                     'Copied path: ${preview.fullPath}',
+                    recordFileName: preview.fileName,
+                    styleLabel: preview.style.label,
                   ),
                 ),
                 const SizedBox(height: AppConstants.spacingLg),

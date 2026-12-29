@@ -25,6 +25,7 @@ Common-Template/
 │   │   │   ├── app_typography.dart
 │   │   │   └── constants.dart
 │   │   ├── models/                 # Immutable domain models
+│   │   │   ├── activity_entry.dart
 │   │   │   ├── document_category.dart
 │   │   │   ├── document_checklist.dart
 │   │   │   ├── document_entry.dart
@@ -37,6 +38,7 @@ Common-Template/
 │   │   │   └── models.dart
 │   │   ├── providers/              # State management (ChangeNotifier)
 │   │   │   ├── checklist_provider.dart
+│   │   │   ├── history_provider.dart
 │   │   │   ├── navigation_provider.dart
 │   │   │   ├── saved_documents_provider.dart
 │   │   │   ├── search_provider.dart
@@ -65,6 +67,7 @@ Common-Template/
 │   │   │   ├── document_naming_service.dart
 │   │   │   ├── document_search_service.dart
 │   │   │   ├── government_service_catalog.dart
+│   │   │   ├── history_storage_service.dart
 │   │   │   ├── saved_documents_storage_service.dart
 │   │   │   ├── storage_service.dart
 │   │   │   └── services.dart
@@ -102,7 +105,7 @@ Common-Template/
 | Home | `Filevia` | `/` | `HomeScreen` | Welcome banner, live search bar, quick actions, service categories, popular & recently viewed documents |
 | Explore | `Explore` | `/explore` | `ExploreScreen` | Live search + category filter chips across document categories |
 | Saved | `Saved Documents` | `/saved` | `SavedDocumentsScreen` | Locally persisted bookmarks for documents, categories & guidance with folders |
-| History | `History` | `/history` | `HistoryScreen` | Chronological activity ledger with action filters |
+| History | `History` | `/history` | `HistoryScreen` | Locally persisted activity ledger (views, searches, filenames, checklists) |
 | Profile | `Profile` | `/profile` | `ProfileScreen` | Offline-first local profile, Light/System/Dark theme selector, quick links |
 
 ### Home Dashboard (`lib/screens/home_screen.dart`)
@@ -111,6 +114,11 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### Activity History (`/history`)
+Offline-first activity ledger powered by `ActivityEntry` / `ActivityType` (`lib/models/activity_entry.dart`), `HistoryStorageService` (`lib/services/history_storage_service.dart`, persisted via `shared_preferences` under `filevia_activity_history_v1`), `HistoryProvider`, and `HistoryScreen`.
+- Automatically records **recently viewed documents** (`GovernmentServiceDetailScreen`, `CategoryDocumentDetailScreen`), **searches** (`SearchScreen`), **generated filenames** (`DocumentNamingHelperScreen`), and **completed checklists** (`ChecklistProvider`).
+- Filter by activity type (`All`, `Viewed`, `Searches`, `Filenames`, `Checklists`), tap entries to reopen linked screens or re-copy filenames, **delete individual entries** (with **Undo**), or **Clear All** (with confirmation dialog).
 
 ### Saved Documents (`/saved`)
 Offline-first bookmark manager powered by `SavedEntry` / `SavedEntryType` (`lib/models/saved_entry.dart`), `SavedDocumentsStorageService` (`lib/services/saved_documents_storage_service.dart`, persisted via `shared_preferences`), `SavedDocumentsProvider`, and `SavedDocumentsScreen`.

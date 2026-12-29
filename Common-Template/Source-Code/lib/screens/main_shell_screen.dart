@@ -19,6 +19,7 @@ class MainShellScreen extends StatelessWidget {
     required this.searchProvider,
     required this.checklistProvider,
     required this.savedProvider,
+    required this.historyProvider,
   });
 
   final ThemeProvider themeProvider;
@@ -26,6 +27,7 @@ class MainShellScreen extends StatelessWidget {
   final SearchProvider searchProvider;
   final ChecklistProvider checklistProvider;
   final SavedDocumentsProvider savedProvider;
+  final HistoryProvider historyProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +78,7 @@ class MainShellScreen extends StatelessWidget {
                       builder: (_) => SearchScreen(
                         searchProvider: searchProvider,
                         savedProvider: savedProvider,
+                        historyProvider: historyProvider,
                       ),
                     ),
                   );
@@ -101,18 +104,26 @@ class MainShellScreen extends StatelessWidget {
                 searchProvider: searchProvider,
                 checklistProvider: checklistProvider,
                 savedProvider: savedProvider,
+                historyProvider: historyProvider,
               ),
               ExploreScreen(
                 navigationProvider: navigationProvider,
                 savedProvider: savedProvider,
+                historyProvider: historyProvider,
               ),
               SavedDocumentsScreen(savedProvider: savedProvider),
-              const HistoryScreen(),
+              HistoryScreen(
+                historyProvider: historyProvider,
+                savedProvider: savedProvider,
+                searchProvider: searchProvider,
+                checklistProvider: checklistProvider,
+              ),
               ProfileScreen(
                 themeProvider: themeProvider,
                 navigationProvider: navigationProvider,
                 checklistProvider: checklistProvider,
                 savedProvider: savedProvider,
+                historyProvider: historyProvider,
               ),
             ],
           ),

@@ -6,21 +6,44 @@ import '../services/services.dart';
 import '../widgets/widgets.dart';
 
 /// Detailed guidance view for general document category items without a single
-/// central government portal, with optional bookmark toggle.
-class CategoryDocumentDetailScreen extends StatelessWidget {
+/// central government portal, with bookmark toggle and history tracking.
+class CategoryDocumentDetailScreen extends StatefulWidget {
   const CategoryDocumentDetailScreen({
     super.key,
     required this.document,
     this.savedProvider,
+    this.historyProvider,
   });
 
   final CategoryDocumentItem document;
   final SavedDocumentsProvider? savedProvider;
+  final HistoryProvider? historyProvider;
+
+  @override
+  State<CategoryDocumentDetailScreen> createState() =>
+      _CategoryDocumentDetailScreenState();
+}
+
+class _CategoryDocumentDetailScreenState
+    extends State<CategoryDocumentDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.historyProvider?.recordViewedDocument(
+        title: widget.document.title,
+        detail: '${widget.document.categoryTitle} • ${widget.document.subtitle}',
+        targetId: widget.document.id,
+        targetKind: 'category_doc',
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final document = widget.document;
     final guidance = DocumentGuidanceService.fromCategoryDocument(document);
-    final provider = savedProvider;
+    final provider = widget.savedProvider;
 
     return Scaffold(
       appBar: AppBar(

@@ -22,6 +22,7 @@ class HomeScreen extends StatefulWidget {
     required this.searchProvider,
     required this.checklistProvider,
     required this.savedProvider,
+    required this.historyProvider,
   });
 
   final ThemeProvider themeProvider;
@@ -29,6 +30,7 @@ class HomeScreen extends StatefulWidget {
   final SearchProvider searchProvider;
   final ChecklistProvider checklistProvider;
   final SavedDocumentsProvider savedProvider;
+  final HistoryProvider historyProvider;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -180,6 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (_) => SearchScreen(
           searchProvider: widget.searchProvider,
           savedProvider: widget.savedProvider,
+          historyProvider: widget.historyProvider,
           initialQuery: query,
         ),
       ),
@@ -194,6 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (_) => GovernmentServiceDetailScreen(
             service: service,
             savedProvider: widget.savedProvider,
+            historyProvider: widget.historyProvider,
           ),
         ),
       );
@@ -232,7 +236,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => const DocumentNamingHelperScreen(),
+                          builder: (_) => DocumentNamingHelperScreen(
+                            historyProvider: widget.historyProvider,
+                          ),
                         ),
                       );
                     },
@@ -379,6 +385,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       MaterialPageRoute<void>(
                         builder: (_) => DocumentCategoriesScreen(
                           savedProvider: widget.savedProvider,
+                          historyProvider: widget.historyProvider,
                         ),
                       ),
                     );

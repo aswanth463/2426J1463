@@ -16,12 +16,14 @@ class ProfileScreen extends StatelessWidget {
     required this.navigationProvider,
     required this.checklistProvider,
     required this.savedProvider,
+    required this.historyProvider,
   });
 
   final ThemeProvider themeProvider;
   final NavigationProvider navigationProvider;
   final ChecklistProvider checklistProvider;
   final SavedDocumentsProvider savedProvider;
+  final HistoryProvider historyProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +187,9 @@ class ProfileScreen extends StatelessWidget {
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => const DocumentNamingHelperScreen(),
+                            builder: (_) => DocumentNamingHelperScreen(
+                              historyProvider: historyProvider,
+                            ),
                           ),
                         );
                       },
@@ -229,6 +233,7 @@ class ProfileScreen extends StatelessWidget {
                           MaterialPageRoute<void>(
                             builder: (_) => DocumentCategoriesScreen(
                               savedProvider: savedProvider,
+                              historyProvider: historyProvider,
                             ),
                           ),
                         );

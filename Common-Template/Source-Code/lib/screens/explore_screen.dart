@@ -15,10 +15,12 @@ class ExploreScreen extends StatefulWidget {
     super.key,
     this.navigationProvider,
     this.savedProvider,
+    this.historyProvider,
   });
 
   final NavigationProvider? navigationProvider;
   final SavedDocumentsProvider? savedProvider;
+  final HistoryProvider? historyProvider;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -77,6 +79,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         builder: (_) => GovernmentServiceDetailScreen(
           service: service,
           savedProvider: widget.savedProvider,
+          historyProvider: widget.historyProvider,
         ),
       ),
     );

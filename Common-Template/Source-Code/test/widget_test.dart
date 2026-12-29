@@ -10,6 +10,99 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('HistoryProvider persists all 4 activity types locally', () async {
+    SharedPreferences.setMockInitialValues({});
+
+    final provider1 = HistoryProvider();
+    addTearDown(provider1.dispose);
+    await provider1.load();
+    expect(provider1.entries, isEmpty);
+
+    await provider1.recordViewedDocument(
+      title: 'Aadhaar',
+      detail: 'Identity • UIDAI',
+      targetId: 'aadhaar',
+      targetKind: 'service',
+    );
+    await provider1.recordSearch('passport');
+    await provider1.recordGeneratedFilename(
+      fileName: '2026_Aadhaar_ID_Proof_KYC.pdf',
+      styleLabel: 'Organized',
+    );
+    await provider1.recordCompletedChecklist(
+      checklistId: 'chk-1',
+      title: 'Bank & KYC Verification',
+      itemCount: 3,
+    );
+
+    final provider2 = HistoryProvider();
+    addTearDown(provider2.dispose);
+    await provider2.load();
+    expect(provider2.entries.length, 4);
+    expect(provider2.filter(type: ActivityType.search).single.title, 'passport');
+    expect(
+      provider2.filter(type: ActivityType.generatedFilename).single.title,
+      '2026_Aadhaar_ID_Proof_KYC.pdf',
+    );
+
+    // Individual delete + clear all
+    await provider2.deleteById(provider2.entries.first.id);
+    expect(provider2.entries.length, 3);
+    await provider2.clearAll();
+    expect(provider2.entries, isEmpty);
+  });
+
+  testWidgets('HistoryScreen filters, deletes individually, and clears all',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final historyProvider = HistoryProvider();
+    addTearDown(historyProvider.dispose);
+    await historyProvider.load();
+    await historyProvider.recordSearch('uidai');
+    await historyProvider.recordGeneratedFilename(
+      fileName: '2026_PAN_Tax.pdf',
+      styleLabel: 'Organized',
+    );
+
+    final navProvider = NavigationProvider(
+      initialDestination: AppDestination.history,
+    );
+    addTearDown(navProvider.dispose);
+
+    await tester.pumpWidget(
+      FileviaApp(
+        navigationProvider: navProvider,
+        historyProvider: historyProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Activity History'), findsOneWidget);
+    expect(find.text('2026_PAN_Tax.pdf'), findsOneWidget);
+    expect(find.text('uidai'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Delete single entry -> Undo snackbar appears
+    await tester.tap(find.byTooltip('Delete entry').first);
+    await tester.pumpAndSettle();
+    expect(find.text('2026_PAN_Tax.pdf'), findsNothing);
+    expect(find.text('Undo'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Clear all history via confirmation dialog
+    await tester.tap(find.text('Clear All'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Clear History'));
+    await tester.pumpAndSettle();
+    expect(find.text('No activity recorded yet'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('SavedDocumentsProvider persists bookmarks and folder moves locally',
       () async {
     SharedPreferences.setMockInitialValues({});

@@ -1,160 +1,369 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/constants.dart';
+import '../models/models.dart';
+import '../providers/providers.dart';
+import '../services/services.dart';
 import '../widgets/widgets.dart';
+import 'category_document_detail_screen.dart';
+import 'checklist_detail_screen.dart';
+import 'government_service_detail_screen.dart';
+import 'search_screen.dart';
 
-/// Displays a chronological ledger of recent Filevia document activity.
+/// Displays locally persisted user activity history covering viewed documents,
+/// searches, generated filenames, and completed checklists.
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key});
+  const HistoryScreen({
+    super.key,
+    required this.historyProvider,
+    required this.savedProvider,
+    required this.searchProvider,
+    required this.checklistProvider,
+  });
+
+  final HistoryProvider historyProvider;
+  final SavedDocumentsProvider savedProvider;
+  final SearchProvider searchProvider;
+  final ChecklistProvider checklistProvider;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  String _selectedFilter = 'All';
+  ActivityType? _selectedType;
 
-  static const _filters = ['All', 'Saved', 'Viewed', 'Updated'];
+  String _formatTimestamp(DateTime timestamp) {
+    final diff = DateTime.now().difference(timestamp);
+    if (diff.inMinutes < 1) return 'Just now';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+    if (diff.inHours < 24) return '${diff.inHours}h ago';
+    if (diff.inDays == 1) return 'Yesterday';
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[timestamp.month - 1]} ${timestamp.day}, ${timestamp.year}';
+  }
 
-  static const _entries = [
-    (
-      action: 'Saved',
-      title: 'Residency Certificate.pdf',
-      detail: 'Added to offline vault under Certificates',
-      timestamp: 'Today, 10:42 AM',
-      icon: Icons.bookmark_added_outlined,
-      tone: AppTone.success,
-    ),
-    (
-      action: 'Viewed',
-      title: 'Annual Tax Receipt 2026.pdf',
-      detail: 'Opened preview from Saved Documents',
-      timestamp: 'Yesterday, 4:15 PM',
-      icon: Icons.visibility_outlined,
-      tone: AppTone.info,
-    ),
-    (
-      action: 'Updated',
-      title: 'Property Survey Scan.png',
-      detail: 'Metadata category updated to Property',
-      timestamp: 'Dec 22, 2026',
-      icon: Icons.edit_note_rounded,
-      tone: AppTone.warning,
-    ),
-    (
-      action: 'Saved',
-      title: 'Identity Backup Archive.zip',
-      detail: 'Stored locally for offline access',
-      timestamp: 'Dec 18, 2026',
-      icon: Icons.cloud_done_outlined,
-      tone: AppTone.primary,
-    ),
-  ];
+  ({IconData icon, AppTone tone, String label}) _metaForType(ActivityType type) {
+    return switch (type) {
+      ActivityType.viewedDocument => (
+          icon: Icons.visibility_outlined,
+          tone: AppTone.info,
+          label: 'Viewed',
+        ),
+      ActivityType.search => (
+          icon: Icons.search_rounded,
+          tone: AppTone.secondary,
+          label: 'Search',
+        ),
+      ActivityType.generatedFilename => (
+          icon: Icons.drive_file_rename_outline_rounded,
+          tone: AppTone.primary,
+          label: 'Filename',
+        ),
+      ActivityType.completedChecklist => (
+          icon: Icons.task_alt_rounded,
+          tone: AppTone.success,
+          label: 'Checklist',
+        ),
+    };
+  }
+
+  Future<void> _openEntry(ActivityEntry entry) async {
+    final targetId = entry.targetId;
+    switch (entry.type) {
+      case ActivityType.viewedDocument:
+        if (entry.targetKind == 'service' && targetId != null) {
+          final service = GovernmentServiceCatalog.findById(targetId);
+          if (service != null) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => GovernmentServiceDetailScreen(
+                  service: service,
+                  savedProvider: widget.savedProvider,
+                  historyProvider: widget.historyProvider,
+                ),
+              ),
+            );
+            return;
+          }
+        }
+        if (entry.targetKind == 'category_doc' && targetId != null) {
+          for (final category in DocumentCategoryCatalog.categories) {
+            for (final doc in category.documents) {
+              if (doc.id == targetId) {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CategoryDocumentDetailScreen(
+                      document: doc,
+                      savedProvider: widget.savedProvider,
+                      historyProvider: widget.historyProvider,
+                    ),
+                  ),
+                );
+                return;
+              }
+            }
+          }
+        }
+      case ActivityType.search:
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => SearchScreen(
+              searchProvider: widget.searchProvider,
+              savedProvider: widget.savedProvider,
+              historyProvider: widget.historyProvider,
+              initialQuery: targetId ?? entry.title,
+            ),
+          ),
+        );
+      case ActivityType.generatedFilename:
+        await Clipboard.setData(ClipboardData(text: entry.title));
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text('Copied filename: ${entry.title}')),
+          );
+      case ActivityType.completedChecklist:
+        if (targetId != null &&
+            widget.checklistProvider.findById(targetId) != null) {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ChecklistDetailScreen(
+                checklistId: targetId,
+                checklistProvider: widget.checklistProvider,
+              ),
+            ),
+          );
+        }
+    }
+  }
+
+  Future<void> _deleteEntry(ActivityEntry entry) async {
+    await widget.historyProvider.deleteById(entry.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Deleted "${entry.title}"'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => widget.historyProvider.restoreEntry(entry),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _confirmClearAll() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Clear All History?'),
+          content: const Text(
+            'This will permanently remove all recorded document views, searches, generated filenames, and completed checklists from this device.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Clear History'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await widget.historyProvider.clearAll();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Activity history cleared')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final filtered = _selectedFilter == 'All'
-        ? _entries
-        : _entries.where((e) => e.action == _selectedFilter).toList();
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingLg),
-        child: ResponsiveContainer(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SectionHeader(
-                title: 'Activity History',
-                subtitle:
-                    'Clear chronological ledger of recent document actions.',
-              ),
-              const SizedBox(height: AppConstants.spacingMd),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final filter in _filters) ...[
-                      ChoiceChip(
-                        label: Text(filter),
-                        selected: _selectedFilter == filter,
-                        onSelected: (_) =>
-                            setState(() => _selectedFilter = filter),
-                      ),
-                      const SizedBox(width: AppConstants.spacingSm),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppConstants.spacingLg),
-              if (filtered.isEmpty)
-                const EmptyStateView(
-                  icon: Icons.history_toggle_off_rounded,
-                  title: 'No matching activity',
-                  message: 'Switch filters to view earlier document history.',
-                )
-              else
-                Column(
-                  children: [
-                    for (var i = 0; i < filtered.length; i++) ...[
-                      if (i > 0) const SizedBox(height: AppConstants.spacingSm),
-                      SurfaceCard(
-                        padding: const EdgeInsets.all(AppConstants.spacingMd),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            IconTile(
-                              icon: filtered[i].icon,
-                              tone: filtered[i].tone,
+    return ListenableBuilder(
+      listenable: widget.historyProvider,
+      builder: (context, _) {
+        final provider = widget.historyProvider;
+        final filtered = provider.filter(type: _selectedType);
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingLg),
+            child: ResponsiveContainer(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SectionHeader(
+                    title: 'Activity History',
+                    subtitle:
+                        'Viewed documents, searches, filenames, and completed checklists saved locally.',
+                    trailing: provider.entries.isEmpty
+                        ? null
+                        : TextButton.icon(
+                            onPressed: _confirmClearAll,
+                            icon: const Icon(
+                              Icons.delete_sweep_outlined,
+                              size: 18,
                             ),
-                            const SizedBox(width: AppConstants.spacingMd),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          filtered[i].title,
-                                          style: textTheme.titleMedium,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        width: AppConstants.spacingSm,
-                                      ),
-                                      StatusBadge(
-                                        label: filtered[i].action,
-                                        tone: filtered[i].tone,
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: AppConstants.spacingXs),
-                                  Text(
-                                    filtered[i].detail,
-                                    style: textTheme.bodyMedium,
-                                  ),
-                                  const SizedBox(height: AppConstants.spacingXs),
-                                  Text(
-                                    filtered[i].timestamp,
-                                    style: textTheme.labelSmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                            label: const Text('Clear All'),
+                          ),
+                  ),
+                  const SizedBox(height: AppConstants.spacingMd),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ChoiceChip(
+                          label: Text('All (${provider.entries.length})'),
+                          selected: _selectedType == null,
+                          onSelected: (_) =>
+                              setState(() => _selectedType = null),
                         ),
-                      ),
-                    ],
-                  ],
-                ),
-            ],
+                        const SizedBox(width: AppConstants.spacingSm),
+                        for (final type in ActivityType.values) ...[
+                          ChoiceChip(
+                            label: Text(type.label),
+                            selected: _selectedType == type,
+                            onSelected: (_) =>
+                                setState(() => _selectedType = type),
+                          ),
+                          const SizedBox(width: AppConstants.spacingSm),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppConstants.spacingLg),
+                  if (filtered.isEmpty)
+                    EmptyStateView(
+                      icon: Icons.history_toggle_off_rounded,
+                      title: provider.entries.isEmpty
+                          ? 'No activity recorded yet'
+                          : 'No matching activity',
+                      message: provider.entries.isEmpty
+                          ? 'View a document, run a search, copy a filename, or complete a checklist to see it here.'
+                          : 'Switch filters to view other recorded activity.',
+                      action: _selectedType != null
+                          ? OutlinedButton(
+                              onPressed: () =>
+                                  setState(() => _selectedType = null),
+                              child: const Text('Show All History'),
+                            )
+                          : null,
+                    )
+                  else
+                    Column(
+                      children: [
+                        for (var i = 0; i < filtered.length; i++) ...[
+                          if (i > 0)
+                            const SizedBox(height: AppConstants.spacingSm),
+                          Builder(
+                            builder: (context) {
+                              final entry = filtered[i];
+                              final meta = _metaForType(entry.type);
+                              return SurfaceCard(
+                                onTap: () => _openEntry(entry),
+                                padding: const EdgeInsets.all(
+                                  AppConstants.spacingMd,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    IconTile(
+                                      icon: meta.icon,
+                                      tone: meta.tone,
+                                    ),
+                                    const SizedBox(
+                                      width: AppConstants.spacingMd,
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            entry.title,
+                                            style: textTheme.titleMedium,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            entry.detail,
+                                            style: textTheme.bodySmall,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(
+                                            height: AppConstants.spacingSm,
+                                          ),
+                                          Wrap(
+                                            spacing: AppConstants.spacingSm,
+                                            runSpacing: AppConstants.spacingXs,
+                                            crossAxisAlignment:
+                                                WrapCrossAlignment.center,
+                                            children: [
+                                              StatusBadge(
+                                                label: meta.label,
+                                                tone: meta.tone,
+                                              ),
+                                              Text(
+                                                _formatTimestamp(
+                                                  entry.timestamp,
+                                                ),
+                                                style: textTheme.labelSmall,
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'Delete entry',
+                                      icon: const Icon(
+                                        Icons.delete_outline_rounded,
+                                        size: 20,
+                                      ),
+                                      onPressed: () => _deleteEntry(entry),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

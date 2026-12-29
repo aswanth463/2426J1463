@@ -13,6 +13,7 @@ class FileviaApp extends StatefulWidget {
     this.searchProvider,
     this.checklistProvider,
     this.savedProvider,
+    this.historyProvider,
   });
 
   final ThemeProvider? themeProvider;
@@ -20,6 +21,7 @@ class FileviaApp extends StatefulWidget {
   final SearchProvider? searchProvider;
   final ChecklistProvider? checklistProvider;
   final SavedDocumentsProvider? savedProvider;
+  final HistoryProvider? historyProvider;
 
   @override
   State<FileviaApp> createState() => _FileviaAppState();
@@ -31,11 +33,13 @@ class _FileviaAppState extends State<FileviaApp> {
   late final SearchProvider _searchProvider;
   late final ChecklistProvider _checklistProvider;
   late final SavedDocumentsProvider _savedProvider;
+  late final HistoryProvider _historyProvider;
   late final bool _ownsThemeProvider;
   late final bool _ownsNavigationProvider;
   late final bool _ownsSearchProvider;
   late final bool _ownsChecklistProvider;
   late final bool _ownsSavedProvider;
+  late final bool _ownsHistoryProvider;
 
   @override
   void initState() {
@@ -48,6 +52,15 @@ class _FileviaAppState extends State<FileviaApp> {
     _searchProvider = widget.searchProvider ?? SearchProvider();
     _ownsChecklistProvider = widget.checklistProvider == null;
     _checklistProvider = widget.checklistProvider ?? ChecklistProvider();
+    _ownsHistoryProvider = widget.historyProvider == null;
+    _historyProvider = widget.historyProvider ?? HistoryProvider();
+    _checklistProvider.onChecklistCompleted = (checklist) {
+      _historyProvider.recordCompletedChecklist(
+        checklistId: checklist.id,
+        title: checklist.title,
+        itemCount: checklist.totalCount,
+      );
+    };
     if (!_checklistProvider.isLoaded) {
       _checklistProvider.loadChecklists();
     }
@@ -55,6 +68,9 @@ class _FileviaAppState extends State<FileviaApp> {
     _savedProvider = widget.savedProvider ?? SavedDocumentsProvider();
     if (!_savedProvider.isLoaded) {
       _savedProvider.load();
+    }
+    if (!_historyProvider.isLoaded) {
+      _historyProvider.load();
     }
   }
 
@@ -75,6 +91,9 @@ class _FileviaAppState extends State<FileviaApp> {
     if (_ownsSavedProvider) {
       _savedProvider.dispose();
     }
+    if (_ownsHistoryProvider) {
+      _historyProvider.dispose();
+    }
     super.dispose();
   }
 
@@ -86,6 +105,7 @@ class _FileviaAppState extends State<FileviaApp> {
       searchProvider: _searchProvider,
       checklistProvider: _checklistProvider,
       savedProvider: _savedProvider,
+      historyProvider: _historyProvider,
     );
   }
 
@@ -108,6 +128,7 @@ class _FileviaAppState extends State<FileviaApp> {
                   searchProvider: _searchProvider,
                   checklistProvider: _checklistProvider,
                   savedProvider: _savedProvider,
+                  historyProvider: _historyProvider,
                 ),
             AppRoutes.explore: (_) => _buildShellFor(AppDestination.explore),
             AppRoutes.saved: (_) => _buildShellFor(AppDestination.saved),
@@ -115,12 +136,16 @@ class _FileviaAppState extends State<FileviaApp> {
             AppRoutes.profile: (_) => _buildShellFor(AppDestination.profile),
             AppRoutes.documentCategories: (_) => DocumentCategoriesScreen(
                   savedProvider: _savedProvider,
+                  historyProvider: _historyProvider,
                 ),
             AppRoutes.search: (_) => SearchScreen(
                   searchProvider: _searchProvider,
                   savedProvider: _savedProvider,
+                  historyProvider: _historyProvider,
                 ),
-            AppRoutes.namingHelper: (_) => const DocumentNamingHelperScreen(),
+            AppRoutes.namingHelper: (_) => DocumentNamingHelperScreen(
+                  historyProvider: _historyProvider,
+                ),
             AppRoutes.compareDocuments: (_) => const DocumentComparisonScreen(),
             AppRoutes.checklists: (_) => ChecklistsScreen(
                   checklistProvider: _checklistProvider,

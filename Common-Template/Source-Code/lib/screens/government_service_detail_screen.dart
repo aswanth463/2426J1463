@@ -6,21 +6,44 @@ import '../services/services.dart';
 import '../widgets/widgets.dart';
 
 /// Detailed guidance view for one of the 8 verified government services,
-/// including a persistent bookmark toggle when [savedProvider] is provided.
-class GovernmentServiceDetailScreen extends StatelessWidget {
+/// including a persistent bookmark toggle and activity history tracking.
+class GovernmentServiceDetailScreen extends StatefulWidget {
   const GovernmentServiceDetailScreen({
     super.key,
     required this.service,
     this.savedProvider,
+    this.historyProvider,
   });
 
   final GovernmentService service;
   final SavedDocumentsProvider? savedProvider;
+  final HistoryProvider? historyProvider;
+
+  @override
+  State<GovernmentServiceDetailScreen> createState() =>
+      _GovernmentServiceDetailScreenState();
+}
+
+class _GovernmentServiceDetailScreenState
+    extends State<GovernmentServiceDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.historyProvider?.recordViewedDocument(
+        title: widget.service.title,
+        detail: '${widget.service.category} • ${widget.service.issuingAuthority}',
+        targetId: widget.service.id,
+        targetKind: 'service',
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final service = widget.service;
     final guidance = DocumentGuidanceService.fromGovernmentService(service);
-    final provider = savedProvider;
+    final provider = widget.savedProvider;
 
     return Scaffold(
       appBar: AppBar(

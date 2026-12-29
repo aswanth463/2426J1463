@@ -10,6 +10,7 @@ class ChecklistProvider extends ChangeNotifier {
   });
 
   final ChecklistStorageService _storageService;
+  void Function(DocumentChecklist checklist)? onChecklistCompleted;
 
   List<DocumentChecklist> _checklists = [];
   bool _isLoaded = false;
@@ -180,23 +181,34 @@ class ChecklistProvider extends ChangeNotifier {
   }
 
   Future<void> toggleItem(String checklistId, String itemId) async {
+    DocumentChecklist? completedChecklist;
     _checklists = [
       for (final checklist in _checklists)
         if (checklist.id == checklistId)
-          checklist.copyWith(
-            updatedAt: DateTime.now(),
-            items: [
-              for (final item in checklist.items)
-                if (item.id == itemId)
-                  item.copyWith(isCompleted: !item.isCompleted)
-                else
-                  item,
-            ],
-          )
+          () {
+            final wasComplete = checklist.isComplete;
+            final updated = checklist.copyWith(
+              updatedAt: DateTime.now(),
+              items: [
+                for (final item in checklist.items)
+                  if (item.id == itemId)
+                    item.copyWith(isCompleted: !item.isCompleted)
+                  else
+                    item,
+              ],
+            );
+            if (!wasComplete && updated.isComplete) {
+              completedChecklist = updated;
+            }
+            return updated;
+          }()
         else
           checklist,
     ];
     await _persist();
+    if (completedChecklist != null) {
+      onChecklistCompleted?.call(completedChecklist!);
+    }
   }
 
   Future<void> removeItem(String checklistId, String itemId) async {
