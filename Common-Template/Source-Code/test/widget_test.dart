@@ -9,6 +9,46 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  testWidgets('DocumentComparisonScreen compares 2+ documents side-by-side',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const FileviaApp());
+    await tester.pumpAndSettle();
+
+    // Open Compare Documents from Home card
+    await tester.ensureVisible(find.text('Compare Documents'));
+    await tester.tap(find.text('Compare Documents'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select Documents to Compare'), findsOneWidget);
+    expect(find.text('2 selected'), findsOneWidget);
+    expect(find.text('Comparison Table'), findsOneWidget);
+    expect(find.text('Purpose'), findsOneWidget);
+    expect(find.text('Required Documents'), findsOneWidget);
+    expect(find.text('Accepted Formats'), findsOneWidget);
+    expect(find.text('Common Usage'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Add Passport as a 3rd comparison column
+    await tester.tap(find.widgetWithText(FilterChip, 'Passport'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 selected'), findsOneWidget);
+    expect(find.text('passportindia.gov.in'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Deselect down to 1 -> prompts user to pick at least 2
+    await tester.tap(find.widgetWithText(FilterChip, 'Aadhaar'));
+    await tester.tap(find.widgetWithText(FilterChip, 'PAN'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(find.text('Select at least 2 documents'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('DocumentGuidanceService distinguishes verified services from guides', () {
     for (final service in GovernmentServiceCatalog.services) {
       final g = DocumentGuidanceService.fromGovernmentService(service);

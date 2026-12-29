@@ -9,4 +9,5 @@ abstract final class AppRoutes {
   static const String documentCategories = '/document-categories';
   static const String search = '/search';
   static const String namingHelper = '/naming-helper';
+  static const String compareDocuments = '/compare-documents';
 }

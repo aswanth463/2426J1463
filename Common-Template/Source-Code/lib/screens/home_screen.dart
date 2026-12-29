@@ -6,6 +6,7 @@ import '../providers/providers.dart';
 import '../services/services.dart';
 import '../widgets/widgets.dart';
 import 'document_categories_screen.dart';
+import 'document_comparison_screen.dart';
 import 'document_naming_helper_screen.dart';
 import 'government_service_detail_screen.dart';
 import 'search_screen.dart';
@@ -214,58 +215,140 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
               const SizedBox(height: AppConstants.spacingLg),
-              SurfaceCard(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const DocumentNamingHelperScreen(),
-                    ),
-                  );
-                },
-                padding: const EdgeInsets.all(AppConstants.spacingMd),
-                child: Row(
-                  children: [
-                    const IconTile(
-                      icon: Icons.drive_file_rename_outline_rounded,
-                      tone: AppTone.primary,
-                      size: 48,
-                      iconSize: AppConstants.iconMd,
-                    ),
-                    const SizedBox(width: AppConstants.spacingMd),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            spacing: AppConstants.spacingSm,
-                            runSpacing: AppConstants.spacingXs,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final wide =
+                      constraints.maxWidth >= AppBreakpoints.mediumMin;
+                  final namingCard = SurfaceCard(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DocumentNamingHelperScreen(),
+                        ),
+                      );
+                    },
+                    padding: const EdgeInsets.all(AppConstants.spacingMd),
+                    child: Row(
+                      children: [
+                        const IconTile(
+                          icon: Icons.drive_file_rename_outline_rounded,
+                          tone: AppTone.primary,
+                          size: 48,
+                          iconSize: AppConstants.iconMd,
+                        ),
+                        const SizedBox(width: AppConstants.spacingMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Document Naming Helper',
-                                style: Theme.of(context).textTheme.titleMedium,
+                              Wrap(
+                                spacing: AppConstants.spacingSm,
+                                runSpacing: AppConstants.spacingXs,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    'Document Naming Helper',
+                                    style:
+                                        Theme.of(context).textTheme.titleMedium,
+                                  ),
+                                  const StatusBadge(
+                                    label: 'Main Tool',
+                                    tone: AppTone.info,
+                                  ),
+                                ],
                               ),
-                              const StatusBadge(
-                                label: 'Main Tool',
-                                tone: AppTone.info,
+                              const SizedBox(height: 2),
+                              Text(
+                                'Generate clean, organized filenames with instant preview & copy.',
+                                style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Generate clean, organized filenames with instant preview & copy.',
-                            style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(width: AppConstants.spacingSm),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ],
+                    ),
+                  );
+                  final compareCard = SurfaceCard(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DocumentComparisonScreen(),
+                        ),
+                      );
+                    },
+                    padding: const EdgeInsets.all(AppConstants.spacingMd),
+                    child: Row(
+                      children: [
+                        const IconTile(
+                          icon: Icons.compare_arrows_rounded,
+                          tone: AppTone.secondary,
+                          size: 48,
+                          iconSize: AppConstants.iconMd,
+                        ),
+                        const SizedBox(width: AppConstants.spacingMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                spacing: AppConstants.spacingSm,
+                                runSpacing: AppConstants.spacingXs,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    'Compare Documents',
+                                    style:
+                                        Theme.of(context).textTheme.titleMedium,
+                                  ),
+                                  const StatusBadge(
+                                    label: 'Side-by-Side',
+                                    tone: AppTone.secondary,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Compare purpose, requirements, formats & usage in a table.',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: AppConstants.spacingSm),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          color: Theme.of(context).colorScheme.secondary,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: AppConstants.spacingSm),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      color: Theme.of(context).colorScheme.primary,
+                  );
+
+                  if (!wide) {
+                    return Column(
+                      children: [
+                        namingCard,
+                        const SizedBox(height: AppConstants.spacingSm),
+                        compareCard,
+                      ],
+                    );
+                  }
+
+                  return IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: namingCard),
+                        const SizedBox(width: AppConstants.spacingMd),
+                        Expanded(child: compareCard),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
               const SizedBox(height: AppConstants.spacingXl),
               const SectionHeader(

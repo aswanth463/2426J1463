@@ -41,6 +41,7 @@ Common-Template/
 │   │   ├── screens/                # Shell & full-page feature screens
 │   │   │   ├── category_document_detail_screen.dart
 │   │   │   ├── document_categories_screen.dart
+│   │   │   ├── document_comparison_screen.dart
 │   │   │   ├── document_naming_helper_screen.dart
 │   │   │   ├── explore_screen.dart
 │   │   │   ├── government_service_detail_screen.dart
@@ -102,6 +103,11 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### Document Comparison (`/compare-documents`)
+`DocumentComparisonScreen` lets users select two or more of the 8 verified government documents and compares them side-by-side in a horizontally scrollable table covering **Category**, **Issuing Authority**, **Purpose**, **Required Documents**, **Validity**, **Accepted Formats**, **Common Usage**, and **Official Portals**.
+- Includes quick comparison presets (**Aadhaar vs PAN**, **Identity Trio**, **Income vs Community**), live selection counter, tap-header navigation to full guidance, and one-tap **Copy Summary** clipboard export.
+- Accessible from **Home → Compare Documents**, **Explore → Compare**, **Profile → Compare Documents**, or route `/compare-documents`.
 
 ### Detailed Document Guidance Screens
 Both `GovernmentServiceDetailScreen` and `CategoryDocumentDetailScreen` now render the shared `DocumentGuidanceView` powered by `DocumentGuidance` (`lib/models/document_guidance.dart`) and `DocumentGuidanceService` (`lib/services/document_guidance_service.dart`):

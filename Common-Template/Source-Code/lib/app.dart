@@ -91,6 +91,7 @@ class _FileviaAppState extends State<FileviaApp> {
                   searchProvider: _searchProvider,
                 ),
             AppRoutes.namingHelper: (_) => const DocumentNamingHelperScreen(),
+            AppRoutes.compareDocuments: (_) => const DocumentComparisonScreen(),
           },
         );
       },

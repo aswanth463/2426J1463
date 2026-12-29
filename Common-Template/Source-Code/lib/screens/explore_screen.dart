@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../providers/providers.dart';
 import '../services/services.dart';
 import '../widgets/widgets.dart';
+import 'document_comparison_screen.dart';
 import 'government_service_detail_screen.dart';
 
 /// Directory screen hosting all Government Services with live search,
@@ -99,10 +100,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 title: 'Government Services',
                 subtitle:
                     'Document checklists and verified official portal links.',
-                trailing: StatusBadge(
-                  label: '${filtered.length} services',
-                  tone: AppTone.primary,
-                  icon: Icons.verified_user_outlined,
+                trailing: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DocumentComparisonScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.compare_arrows_rounded, size: 18),
+                  label: const Text('Compare'),
                 ),
               ),
               const SizedBox(height: AppConstants.spacingMd),

@@ -4,6 +4,7 @@ import '../constants/constants.dart';
 import '../providers/providers.dart';
 import '../widgets/widgets.dart';
 import 'document_categories_screen.dart';
+import 'document_comparison_screen.dart';
 import 'document_naming_helper_screen.dart';
 
 /// Displays local profile details, appearance preferences, and quick links.
@@ -157,6 +158,27 @@ class ProfileScreen extends StatelessWidget {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => const DocumentNamingHelperScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(),
+                    ListTile(
+                      leading: const IconTile(
+                        icon: Icons.compare_arrows_rounded,
+                        tone: AppTone.secondary,
+                        size: 40,
+                        iconSize: AppConstants.iconSm,
+                      ),
+                      title: const Text('Compare Documents'),
+                      subtitle: const Text(
+                        'Side-by-side table of official records',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const DocumentComparisonScreen(),
                           ),
                         );
                       },
