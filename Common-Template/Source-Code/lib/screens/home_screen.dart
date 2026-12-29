@@ -4,78 +4,58 @@ import '../constants/constants.dart';
 import '../providers/providers.dart';
 import '../widgets/widgets.dart';
 
-/// Landing screen showcasing Filevia's responsive government-services UI system.
+/// Home dashboard tab showcasing Filevia's responsive government-services UI.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.themeProvider});
+  const HomeScreen({
+    super.key,
+    required this.themeProvider,
+    required this.navigationProvider,
+  });
 
   final ThemeProvider themeProvider;
+  final NavigationProvider navigationProvider;
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final isDark = brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: AppConstants.spacingMd,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingLg),
+        child: ResponsiveContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _HeroBanner(
+                isDark: isDark,
+                onBrowseRecords: () =>
+                    navigationProvider.selectDestination(AppDestination.explore),
+                onOpenSaved: () =>
+                    navigationProvider.selectDestination(AppDestination.saved),
               ),
-              alignment: Alignment.center,
-              child: const Icon(
-                Icons.verified_user_outlined,
-                size: AppConstants.iconSm,
-                color: Colors.white,
+              const SizedBox(height: AppConstants.spacingXl),
+              SectionHeader(
+                title: 'Core Services',
+                subtitle:
+                    'Select any service card to jump straight to that section.',
+                trailing: TextButton.icon(
+                  onPressed: () => navigationProvider
+                      .selectDestination(AppDestination.explore),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                  label: const Text('Explore all'),
+                ),
               ),
-            ),
-            const SizedBox(width: AppConstants.spacingSm),
-            const Text(AppConstants.appName),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
-            icon: Icon(
-              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-            ),
-            onPressed: () => themeProvider.toggleBrightness(brightness),
-          ),
-          const SizedBox(width: AppConstants.spacingSm),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingLg),
-          child: ResponsiveContainer(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _HeroBanner(isDark: isDark),
-                const SizedBox(height: AppConstants.spacingXl),
-                const SectionHeader(
-                  title: 'Core Services',
-                  subtitle:
-                      'Responsive rounded cards with consistent icons and status badges.',
-                ),
-                const SizedBox(height: AppConstants.spacingMd),
-                const _ServiceGrid(),
-                const SizedBox(height: AppConstants.spacingXl),
-                const SectionHeader(
-                  title: 'Design Foundations',
-                  subtitle:
-                      'Color palette, typography hierarchy, inputs, and actions.',
-                ),
-                const SizedBox(height: AppConstants.spacingMd),
-                const _FoundationsSection(),
-              ],
-            ),
+              const SizedBox(height: AppConstants.spacingMd),
+              _ServiceGrid(navigationProvider: navigationProvider),
+              const SizedBox(height: AppConstants.spacingXl),
+              const SectionHeader(
+                title: 'Design Foundations',
+                subtitle:
+                    'Color palette, typography hierarchy, inputs, and actions.',
+              ),
+              const SizedBox(height: AppConstants.spacingMd),
+              const _FoundationsSection(),
+            ],
           ),
         ),
       ),
@@ -84,9 +64,15 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _HeroBanner extends StatelessWidget {
-  const _HeroBanner({required this.isDark});
+  const _HeroBanner({
+    required this.isDark,
+    required this.onBrowseRecords,
+    required this.onOpenSaved,
+  });
 
   final bool isDark;
+  final VoidCallback onBrowseRecords;
+  final VoidCallback onOpenSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -106,9 +92,7 @@ class _HeroBanner extends StatelessWidget {
               : const [AppColors.navy, AppColors.navyLight],
         ),
         borderRadius: BorderRadius.circular(AppConstants.radiusXl),
-        border: isDark
-            ? Border.all(color: AppColors.darkBorder)
-            : null,
+        border: isDark ? Border.all(color: AppColors.darkBorder) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,8 +145,8 @@ class _HeroBanner extends StatelessWidget {
                   backgroundColor: Colors.white,
                   foregroundColor: AppColors.navy,
                 ),
-                onPressed: () {},
-                icon: const Icon(Icons.folder_open_rounded, size: 18),
+                onPressed: onBrowseRecords,
+                icon: const Icon(Icons.explore_outlined, size: 18),
                 label: const Text('Browse Records'),
               ),
               OutlinedButton.icon(
@@ -172,9 +156,9 @@ class _HeroBanner extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.5),
                   ),
                 ),
-                onPressed: () {},
-                icon: const Icon(Icons.upload_file_outlined, size: 18),
-                label: const Text('Upload Document'),
+                onPressed: onOpenSaved,
+                icon: const Icon(Icons.bookmark_outline_rounded, size: 18),
+                label: const Text('Saved Documents'),
               ),
             ],
           ),
@@ -185,7 +169,9 @@ class _HeroBanner extends StatelessWidget {
 }
 
 class _ServiceGrid extends StatelessWidget {
-  const _ServiceGrid();
+  const _ServiceGrid({required this.navigationProvider});
+
+  final NavigationProvider navigationProvider;
 
   static const _items = [
     (
@@ -196,6 +182,7 @@ class _ServiceGrid extends StatelessWidget {
       badge: 'Verified',
       badgeTone: AppTone.success,
       badgeIcon: Icons.check_circle_outline_rounded,
+      destination: AppDestination.saved,
     ),
     (
       icon: Icons.badge_outlined,
@@ -205,6 +192,7 @@ class _ServiceGrid extends StatelessWidget {
       badge: 'Active',
       badgeTone: AppTone.info,
       badgeIcon: Icons.info_outline_rounded,
+      destination: AppDestination.explore,
     ),
     (
       icon: Icons.fact_check_outlined,
@@ -214,6 +202,7 @@ class _ServiceGrid extends StatelessWidget {
       badge: 'Pending',
       badgeTone: AppTone.warning,
       badgeIcon: Icons.schedule_rounded,
+      destination: AppDestination.history,
     ),
     (
       icon: Icons.lock_outline_rounded,
@@ -223,6 +212,7 @@ class _ServiceGrid extends StatelessWidget {
       badge: 'Offline',
       badgeTone: AppTone.secondary,
       badgeIcon: Icons.cloud_off_outlined,
+      destination: AppDestination.saved,
     ),
     (
       icon: Icons.history_edu_outlined,
@@ -232,15 +222,17 @@ class _ServiceGrid extends StatelessWidget {
       badge: 'Ready',
       badgeTone: AppTone.success,
       badgeIcon: Icons.verified_outlined,
+      destination: AppDestination.history,
     ),
     (
-      icon: Icons.report_gmailerrorred_outlined,
-      title: 'Action Required',
-      description: 'Surface expiring files or missing metadata needing attention.',
+      icon: Icons.manage_accounts_outlined,
+      title: 'Workspace Settings',
+      description: 'Adjust light or dark navy theme and review app preferences.',
       tone: AppTone.error,
-      badge: 'Attention',
+      badge: 'Profile',
       badgeTone: AppTone.error,
-      badgeIcon: Icons.error_outline_rounded,
+      badgeIcon: Icons.tune_rounded,
+      destination: AppDestination.profile,
     ),
   ];
 
@@ -273,7 +265,8 @@ class _ServiceGrid extends StatelessWidget {
                               badgeLabel: slice[col].badge,
                               badgeTone: slice[col].badgeTone,
                               badgeIcon: slice[col].badgeIcon,
-                              onTap: () {},
+                              onTap: () => navigationProvider
+                                  .selectDestination(slice[col].destination),
                             )
                           : const SizedBox.shrink(),
                     ),

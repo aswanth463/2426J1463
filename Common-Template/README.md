@@ -28,10 +28,16 @@ Common-Template/
 │   │   │   ├── file_item.dart
 │   │   │   └── models.dart
 │   │   ├── providers/              # State management (ChangeNotifier)
+│   │   │   ├── navigation_provider.dart
 │   │   │   ├── theme_provider.dart
 │   │   │   └── providers.dart
-│   │   ├── screens/                # Full-page feature screens
+│   │   ├── screens/                # Shell & full-page feature screens
+│   │   │   ├── explore_screen.dart
+│   │   │   ├── history_screen.dart
 │   │   │   ├── home_screen.dart
+│   │   │   ├── main_shell_screen.dart
+│   │   │   ├── profile_screen.dart
+│   │   │   ├── saved_documents_screen.dart
 │   │   │   └── screens.dart
 │   │   ├── services/               # Storage & platform service contracts
 │   │   │   ├── storage_service.dart
@@ -56,6 +62,18 @@ Common-Template/
 ├── opencode.json                   # OpenCode skill & command wiring
 └── PROMPT.md                       # 5-step project build prompt
 ```
+
+## Navigation
+
+`MainShellScreen` hosts all five top-level destinations inside an `IndexedStack` (preserving scroll and filter state per tab) paired with a Material 3 bottom `NavigationBar` and `NavigationProvider`.
+
+| Tab | Full Title | Route | Screen | Highlights |
+| :--- | :--- | :--- | :--- | :--- |
+| Home | `Filevia` | `/` | `HomeScreen` | Hero banner, responsive service cards wired to tabs, design foundations |
+| Explore | `Explore` | `/explore` | `ExploreScreen` | Live search + category filter chips across document categories |
+| Saved | `Saved Documents` | `/saved` | `SavedDocumentsScreen` | `FileItem` list with filter chips and bookmark toggling |
+| History | `History` | `/history` | `HistoryScreen` | Chronological activity ledger with action filters |
+| Profile | `Profile` | `/profile` | `ProfileScreen` | Offline-first local profile, Light/System/Dark theme selector, quick links |
 
 ## UI Design System
 

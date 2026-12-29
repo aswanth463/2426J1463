@@ -1,4 +1,8 @@
 /// Named route identifiers for Filevia navigation.
 abstract final class AppRoutes {
   static const String home = '/';
+  static const String explore = '/explore';
+  static const String saved = '/saved';
+  static const String history = '/history';
+  static const String profile = '/profile';
 }
