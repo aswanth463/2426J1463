@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4d329ec] - 2026-12-29 15:10:53 IST
+
+- **Progression**: `5fb3b1e` --> `ba7d271` --> `4d329ec`
+- **Old Commit Hash**: `5fb3b1e`
+- **New Commit Hash**: `4d329ec`
+- **Timestamp (IST)**: `2026-12-29 15:10:53 IST`
+- **Commit Message**: `feat(checklist): add interactive document checklists with local persistence`
+
+### Progression Summary
+Added `shared_preferences: ^2.5.6`, `ChecklistItem` / `DocumentChecklist` models (`lib/models/document_checklist.dart`), `ChecklistStorageService` (`lib/services/checklist_storage_service.dart`), and `ChecklistProvider` (`lib/providers/checklist_provider.dart`) with full offline CRUD, automatic local persistence (`filevia_checklists_v1`), and 2 starter checklists on first launch.
+Built `ChecklistsScreen` (overall progress hero card, template creation dialog, summary cards with progress bars and edit/delete controls) and `ChecklistDetailScreen` (interactive checkboxes, edit metadata, add/edit/delete items with quick government-service chips).
+Extracted dialog forms into dedicated `StatefulWidget`s so `TextEditingController`s dispose cleanly after closing animations, and guarded `ChecklistProvider` with `_isDisposed`.
+Wired `/checklists` route from Home (`Checklists` quick action) and Profile (`Document Checklists`), updated `README.md` and `widget_test.dart`, and verified `flutter analyze` (0 issues) and `flutter test` (21/21 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__15-00-53.log` (31 bytes, 0 window transitions).
+It grew by 14 bytes since the previous commit, reflecting only brief confirmation input rather than manual edits to the 18 checklist files.
+No secret or credential patterns are referenced in the committed changes.
+All active and rotated session log files remain local and unstaged in the working tree.
+
+---
+
 ## [5fb3b1e] - 2026-12-29 15:04:37 IST
 
 - **Progression**: `8ccc3dc` --> `1a11c90` --> `5fb3b1e`
