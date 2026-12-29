@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2a978df] - 2026-12-29 15:52:55 IST
+
+- **Progression**: `b4ed05e` --> `d67e6ae` --> `2a978df`
+- **Old Commit Hash**: `b4ed05e`
+- **New Commit Hash**: `2a978df`
+- **Timestamp (IST)**: `2026-12-29 15:52:55 IST`
+- **Commit Message**: `feat(pdf): add PDF report generation, preview, save, and share`
+
+### Progression Summary
+Added `pdf: ^3.14.0` and `printing: ^6.0.0` dependencies (`pubspec.yaml`, `pubspec.lock`) and created `PdfReportService` (`lib/services/pdf_report_service.dart`) to generate clean, government-services styled A4 PDF reports for both document guidance pages and Document Naming Helper results.
+Preserved clear `Verified Info`, `Example Only`, and `General Guidance` labels, structured tables, navy headers, and page-numbered footers, with `safePdfFileName` sanitization for exported files.
+Built `PdfPreviewScreen` (`lib/screens/pdf_preview_screen.dart`) supporting in-app preview, save/print, and share actions, and wired **Export PDF Report** / **Export PDF** buttons into `DocumentGuidanceView` and `DocumentNamingHelperScreen`.
+Updated `README.md` and `widget_test.dart` (verifying valid `%PDF-` bytes for verified guidance, general guides, and naming reports); verified `flutter analyze` (0 issues) and `flutter test` (26/26 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__15-00-53.log` (4,597 bytes, 9 window transitions from 15:19 to 15:49 IST).
+It reflects switching between Microsoft Edge and Visual Studio Code (`PROMPT.md - app final`) during session re-authentication and prompt confirmation rather than manual edits to the 10 PDF feature files.
+No secret or credential patterns matched in the scanned log snapshot.
+All active and rotated session log files remain local and unstaged in the working tree.
+
+---
+
 ## [b4ed05e] - 2026-12-29 15:34:29 IST
 
 - **Progression**: `40db5e4` --> `929c509` --> `b4ed05e`
