@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5fb3b1e] - 2026-12-29 15:04:37 IST
+
+- **Progression**: `8ccc3dc` --> `1a11c90` --> `5fb3b1e`
+- **Old Commit Hash**: `8ccc3dc`
+- **New Commit Hash**: `5fb3b1e`
+- **Timestamp (IST)**: `2026-12-29 15:04:37 IST`
+- **Commit Message**: `feat(compare): add side-by-side government document comparison table`
+
+### Progression Summary
+Added `DocumentComparisonScreen` (`lib/screens/document_comparison_screen.dart`) allowing users to select two or more of the 8 verified government documents using `FilterChip` selectors or quick presets (**Aadhaar vs PAN**, **Identity Trio**, **Income vs Community**).
+Built a clean, horizontally scrollable zebra-striped comparison table displaying Category, Issuing Authority, Purpose, Required Documents, Validity, Accepted Formats, Common Usage, and verified Official Portals, plus tap-header navigation to full guidance and **Copy Summary** clipboard export.
+Wired named route `/compare-documents` and added entry points in `HomeScreen` (responsive side-by-side card alongside Document Naming Helper), `ExploreScreen` (`Compare` button), and `ProfileScreen`.
+Updated `README.md` and `widget_test.dart`; verified `flutter analyze` (0 issues) and `flutter test` (19/19 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__15-00-53.log` (17 bytes, 0 window transitions).
+It grew by 14 bytes since the previous commit, reflecting only brief confirmation input rather than manual edits to the 9 comparison files.
+No secret or credential patterns are referenced in the committed changes.
+All active and rotated session log files remain local and unstaged in the working tree.
+
+---
+
 ## [8ccc3dc] - 2026-12-29 15:01:12 IST
 
 - **Progression**: `290c4ed` --> `fd551e0` --> `8ccc3dc`
