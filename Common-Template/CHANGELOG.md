@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b4ed05e] - 2026-12-29 15:34:29 IST
+
+- **Progression**: `40db5e4` --> `929c509` --> `b4ed05e`
+- **Old Commit Hash**: `40db5e4`
+- **New Commit Hash**: `b4ed05e`
+- **Timestamp (IST)**: `2026-12-29 15:34:29 IST`
+- **Commit Message**: `feat(history): implement locally persisted user activity history`
+
+### Progression Summary
+Added `ActivityType` / `ActivityEntry` (`lib/models/activity_entry.dart`), `HistoryStorageService` (`lib/services/history_storage_service.dart`, persisted under `filevia_activity_history_v1`), and `HistoryProvider` (`lib/providers/history_provider.dart`) with deduplicated tracking capped at 100 entries.
+Upgraded `HistoryScreen` with type filter chips (`All`, `Viewed`, `Searches`, `Filenames`, `Checklists`), tap-to-reopen actions (including re-copying generated filenames), individual **Delete entry** with **Undo**, and **Clear All** with confirmation dialog.
+Wired automatic tracking for viewed documents (`GovernmentServiceDetailScreen`, `CategoryDocumentDetailScreen`), searches (`SearchScreen`), copied generated filenames (`DocumentNamingHelperScreen`), and completed checklists (`ChecklistProvider.onChecklistCompleted`).
+Updated `README.md` and `widget_test.dart` (also deferring `SearchScreen` initial-query history recording via `addPostFrameCallback`); verified `flutter analyze` (0 issues) and `flutter test` (25/25 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__15-00-53.log` (870 bytes, 5 window transitions).
+It grew by 16 bytes since the previous commit, reflecting only brief confirmation input rather than manual edits to the 20 history files.
+No secret or credential patterns are referenced in the committed changes.
+All active and rotated session log files remain local and unstaged in the working tree.
+
+---
+
 ## [40db5e4] - 2026-12-29 15:27:32 IST
 
 - **Progression**: `4d329ec` --> `4a474ce` --> `40db5e4`
