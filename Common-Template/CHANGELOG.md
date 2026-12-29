@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0f03f17] - 2026-12-29 14:29:17 IST
+
+- **Progression**: `c088f2d` --> `e878e0b` --> `0f03f17`
+- **Old Commit Hash**: `c088f2d`
+- **New Commit Hash**: `0f03f17`
+- **Timestamp (IST)**: `2026-12-29 14:29:17 IST`
+- **Commit Message**: `feat(home): build responsive Filevia home dashboard and reusable cards`
+
+### Progression Summary
+Added immutable dashboard models (`ServiceCategoryItem`, `PopularDocumentItem`, `RecentDocumentItem`) in `lib/models/document_entry.dart`.
+Built reusable `QuickActionButton`, `CategoryTile`, and `DocumentListTile` widgets under `lib/widgets/` and exported them via `widgets.dart`.
+Rebuilt `HomeScreen` as a responsive Filevia dashboard with welcome banner, live search bar, quick actions, 6 government service categories, popular documents, and recently viewed items, wired through `NavigationProvider.openExplore(...)` to `ExploreScreen`.
+Updated `README.md` and `widget_test.dart` (fixing narrow-screen welcome badge overflow); verified `flutter analyze` (0 issues) and `flutter test` (8/8 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__14-00-50.log` (180 bytes, 2 window transitions).
+It captures minimal confirmation activity rather than manual edits to the 12 dashboard files committed here.
+All active and rotated session log files remain local and unstaged in the working tree.
+Future checkpoints can summarize any additional session activity recorded after this commit.
+
+---
+
 ## [c088f2d] - 2026-12-29 14:14:25 IST
 
 - **Progression**: `453ef4f` --> `2919dff` --> `c088f2d`
