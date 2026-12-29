@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4e80865] - 2026-12-29 19:07:34 IST
+
+- **Progression**: `ba9901c` --> `13cbd31` --> `4e80865`
+- **Old Commit Hash**: `ba9901c`
+- **New Commit Hash**: `4e80865`
+- **Timestamp (IST)**: `2026-12-29 19:07:34 IST`
+- **Commit Message**: `feat(settings): add persistent theme, language, font, notification, and privacy settings`
+
+### Progression Summary
+Added `AppLanguage`, `FontSizeOption`, and `AppSettings` (`lib/models/app_settings.dart`), `SettingsStorageService` (`lib/services/settings_storage_service.dart`, persisted under `filevia_app_settings_v1`), and `SettingsProvider` (`lib/providers/settings_provider.dart`).
+Built `SettingsScreen` (`lib/screens/settings_screen.dart`) with Light/System/Dark theme selector, live Font Size scaling (90%-124%), Language selection (English, Hindi, Tamil, Malayalam) with greeting preview, Notification preferences, Privacy & Data toggles (including Clear Activity History), and Reset All Settings to Defaults.
+Wired `SettingsProvider` into `FileviaApp` (applying live `MediaQuery.textScaler` scaling and syncing theme + `HistoryProvider.trackingEnabled`), `MainShellScreen` AppBar gear icon, `ProfileScreen` (`Application Settings`), and named route `/settings`.
+Updated `README.md` and `widget_test.dart`; verified `flutter analyze` (0 issues) and `flutter test` (30/30 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__19-02-00.log` (114 bytes, 1 window transition at 19:02 IST).
+It records brief VS Code (`PROMPT.md - app final`) activity rather than manual edits to the 15 settings files committed here.
+No secret or credential patterns matched in the scanned log snapshot.
+All active and rotated session log files remain local and unstaged in the working tree.
+
+---
+
 ## [ba9901c] - 2026-12-29 19:00:14 IST
 
 - **Progression**: `2a978df` --> `aac5b41` --> `ba9901c`
