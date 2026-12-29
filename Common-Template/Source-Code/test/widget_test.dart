@@ -10,6 +10,110 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('ProfileProvider validates inputs and persists profile locally',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+
+    // Validation rules
+    expect(ProfileProvider.validateName(''), isNotNull);
+    expect(ProfileProvider.validateName('A'), isNotNull);
+    expect(ProfileProvider.validateName('Arjun Kumar'), isNull);
+    expect(ProfileProvider.validateEmail(''), isNotNull);
+    expect(ProfileProvider.validateEmail('invalid-email'), isNotNull);
+    expect(ProfileProvider.validateEmail('arjun@example.com'), isNull);
+
+    final provider1 = ProfileProvider();
+    addTearDown(provider1.dispose);
+    await provider1.load();
+    expect(provider1.profile.isConfigured, isFalse);
+
+    await provider1.updateProfile(
+      name: 'Arjun Kumar',
+      email: 'arjun@example.com',
+      role: 'Professional',
+      region: 'Kerala',
+    );
+
+    final provider2 = ProfileProvider();
+    addTearDown(provider2.dispose);
+    await provider2.load();
+    expect(provider2.profile.isConfigured, isTrue);
+    expect(provider2.profile.name, 'Arjun Kumar');
+    expect(provider2.profile.email, 'arjun@example.com');
+    expect(provider2.profile.role, 'Professional');
+    expect(provider2.profile.region, 'Kerala');
+    expect(provider2.profile.initials, 'AK');
+
+    await provider2.resetProfile();
+    expect(provider2.profile.isConfigured, isFalse);
+  });
+
+  testWidgets('ProfileScreen validates edit form, persists profile, and shows stats',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final profileProvider = ProfileProvider();
+    final savedProvider = SavedDocumentsProvider();
+    final historyProvider = HistoryProvider();
+    addTearDown(profileProvider.dispose);
+    addTearDown(savedProvider.dispose);
+    addTearDown(historyProvider.dispose);
+    await profileProvider.load();
+    await savedProvider.load();
+    await historyProvider.load();
+    await historyProvider.recordSearch('passport');
+
+    final navProvider = NavigationProvider(
+      initialDestination: AppDestination.profile,
+    );
+    addTearDown(navProvider.dispose);
+
+    await tester.pumpWidget(
+      FileviaApp(
+        navigationProvider: navProvider,
+        profileProvider: profileProvider,
+        savedProvider: savedProvider,
+        historyProvider: historyProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Filevia User'), findsOneWidget);
+    expect(find.text('Application Usage Statistics'), findsOneWidget);
+    expect(find.text('Saved Activity Summary'), findsOneWidget);
+    expect(find.text('passport'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Open Edit Profile dialog and test validation on invalid email
+    await tester.tap(find.text('Edit Profile'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'Meera Nair');
+    await tester.enterText(find.byType(TextFormField).at(1), 'bad-email');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save Profile'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a valid email address (e.g. name@example.com).'),
+      findsOneWidget,
+    );
+
+    // Fix email and save
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'meera@example.com',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Meera Nair'), findsOneWidget);
+    expect(find.text('meera@example.com'), findsOneWidget);
+    expect(find.text('MN'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('PdfReportService generates valid PDF bytes for guidance and naming',
       () async {
     final aadhaar = GovernmentServiceCatalog.findById('aadhaar')!;
@@ -835,7 +939,7 @@ void main() {
     await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();
     expect(navProvider.currentDestination, AppDestination.profile);
-    expect(find.text('Local Profile'), findsOneWidget);
+    expect(find.text('Application Usage Statistics'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -858,6 +962,7 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ListTile, 'History'));
     await tester.tap(find.widgetWithText(ListTile, 'History'));
     await tester.pumpAndSettle();
     expect(navProvider.currentDestination, AppDestination.history);

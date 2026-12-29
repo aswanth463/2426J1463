@@ -20,6 +20,7 @@ class MainShellScreen extends StatelessWidget {
     required this.checklistProvider,
     required this.savedProvider,
     required this.historyProvider,
+    required this.profileProvider,
   });
 
   final ThemeProvider themeProvider;
@@ -28,6 +29,7 @@ class MainShellScreen extends StatelessWidget {
   final ChecklistProvider checklistProvider;
   final SavedDocumentsProvider savedProvider;
   final HistoryProvider historyProvider;
+  final ProfileProvider profileProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +126,7 @@ class MainShellScreen extends StatelessWidget {
                 checklistProvider: checklistProvider,
                 savedProvider: savedProvider,
                 historyProvider: historyProvider,
+                profileProvider: profileProvider,
               ),
             ],
           ),

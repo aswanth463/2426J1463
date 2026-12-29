@@ -6,5 +6,6 @@ export 'document_search_service.dart';
 export 'government_service_catalog.dart';
 export 'history_storage_service.dart';
 export 'pdf_report_service.dart';
+export 'profile_storage_service.dart';
 export 'saved_documents_storage_service.dart';
 export 'storage_service.dart';

@@ -8,3 +8,4 @@ export 'government_service.dart';
 export 'naming_request.dart';
 export 'saved_entry.dart';
 export 'search_result.dart';
+export 'user_profile.dart';

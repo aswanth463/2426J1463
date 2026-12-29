@@ -14,6 +14,7 @@ class FileviaApp extends StatefulWidget {
     this.checklistProvider,
     this.savedProvider,
     this.historyProvider,
+    this.profileProvider,
   });
 
   final ThemeProvider? themeProvider;
@@ -22,6 +23,7 @@ class FileviaApp extends StatefulWidget {
   final ChecklistProvider? checklistProvider;
   final SavedDocumentsProvider? savedProvider;
   final HistoryProvider? historyProvider;
+  final ProfileProvider? profileProvider;
 
   @override
   State<FileviaApp> createState() => _FileviaAppState();
@@ -34,12 +36,14 @@ class _FileviaAppState extends State<FileviaApp> {
   late final ChecklistProvider _checklistProvider;
   late final SavedDocumentsProvider _savedProvider;
   late final HistoryProvider _historyProvider;
+  late final ProfileProvider _profileProvider;
   late final bool _ownsThemeProvider;
   late final bool _ownsNavigationProvider;
   late final bool _ownsSearchProvider;
   late final bool _ownsChecklistProvider;
   late final bool _ownsSavedProvider;
   late final bool _ownsHistoryProvider;
+  late final bool _ownsProfileProvider;
 
   @override
   void initState() {
@@ -54,6 +58,8 @@ class _FileviaAppState extends State<FileviaApp> {
     _checklistProvider = widget.checklistProvider ?? ChecklistProvider();
     _ownsHistoryProvider = widget.historyProvider == null;
     _historyProvider = widget.historyProvider ?? HistoryProvider();
+    _ownsProfileProvider = widget.profileProvider == null;
+    _profileProvider = widget.profileProvider ?? ProfileProvider();
     _checklistProvider.onChecklistCompleted = (checklist) {
       _historyProvider.recordCompletedChecklist(
         checklistId: checklist.id,
@@ -71,6 +77,9 @@ class _FileviaAppState extends State<FileviaApp> {
     }
     if (!_historyProvider.isLoaded) {
       _historyProvider.load();
+    }
+    if (!_profileProvider.isLoaded) {
+      _profileProvider.load();
     }
   }
 
@@ -94,6 +103,9 @@ class _FileviaAppState extends State<FileviaApp> {
     if (_ownsHistoryProvider) {
       _historyProvider.dispose();
     }
+    if (_ownsProfileProvider) {
+      _profileProvider.dispose();
+    }
     super.dispose();
   }
 
@@ -106,6 +118,7 @@ class _FileviaAppState extends State<FileviaApp> {
       checklistProvider: _checklistProvider,
       savedProvider: _savedProvider,
       historyProvider: _historyProvider,
+      profileProvider: _profileProvider,
     );
   }
 
@@ -129,6 +142,7 @@ class _FileviaAppState extends State<FileviaApp> {
                   checklistProvider: _checklistProvider,
                   savedProvider: _savedProvider,
                   historyProvider: _historyProvider,
+                  profileProvider: _profileProvider,
                 ),
             AppRoutes.explore: (_) => _buildShellFor(AppDestination.explore),
             AppRoutes.saved: (_) => _buildShellFor(AppDestination.saved),

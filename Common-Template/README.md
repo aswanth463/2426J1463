@@ -35,11 +35,13 @@ Common-Template/
 │   │   │   ├── naming_request.dart
 │   │   │   ├── saved_entry.dart
 │   │   │   ├── search_result.dart
+│   │   │   ├── user_profile.dart
 │   │   │   └── models.dart
 │   │   ├── providers/              # State management (ChangeNotifier)
 │   │   │   ├── checklist_provider.dart
 │   │   │   ├── history_provider.dart
 │   │   │   ├── navigation_provider.dart
+│   │   │   ├── profile_provider.dart
 │   │   │   ├── saved_documents_provider.dart
 │   │   │   ├── search_provider.dart
 │   │   │   ├── theme_provider.dart
@@ -70,6 +72,7 @@ Common-Template/
 │   │   │   ├── government_service_catalog.dart
 │   │   │   ├── history_storage_service.dart
 │   │   │   ├── pdf_report_service.dart
+│   │   │   ├── profile_storage_service.dart
 │   │   │   ├── saved_documents_storage_service.dart
 │   │   │   ├── storage_service.dart
 │   │   │   └── services.dart
@@ -108,7 +111,7 @@ Common-Template/
 | Explore | `Explore` | `/explore` | `ExploreScreen` | Live search + category filter chips across document categories |
 | Saved | `Saved Documents` | `/saved` | `SavedDocumentsScreen` | Locally persisted bookmarks for documents, categories & guidance with folders |
 | History | `History` | `/history` | `HistoryScreen` | Locally persisted activity ledger (views, searches, filenames, checklists) |
-| Profile | `Profile` | `/profile` | `ProfileScreen` | Offline-first local profile, Light/System/Dark theme selector, quick links |
+| Profile | `Profile` | `/profile` | `ProfileScreen` | Persisted user profile (name, email, role), usage stats, activity summary & theme |
 
 ### Home Dashboard (`lib/screens/home_screen.dart`)
 - **Welcome Banner & Search Bar**: Navy hero card with a live search bar that navigates directly to **Explore** with the submitted query pre-filled via `NavigationProvider.openExplore(...)`.
@@ -116,6 +119,12 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### User Profile (`/profile`)
+Offline-first profile module powered by `UserProfile` (`lib/models/user_profile.dart`), `ProfileStorageService` (`lib/services/profile_storage_service.dart`, persisted via `shared_preferences` under `filevia_user_profile_v1`), `ProfileProvider`, and `ProfileScreen`.
+- Displays user initials avatar, name, email, role (`Citizen`, `Student`, `Professional`, `Senior Citizen`, `Business`), and optional state/region.
+- **Edit Profile** form validates non-empty name (2–60 chars) and valid email format before persisting locally, with one-tap **Reset** support.
+- Live **Application Usage Statistics** (Saved Items, Activity Events, Checklist Ready %, Folders) and **Saved Activity Summary** (counts by type + latest 3 actions with **View History** link).
 
 ### PDF Report Generation (`pdf` & `printing`)
 Implemented via `PdfReportService` (`lib/services/pdf_report_service.dart`) and `PdfPreviewScreen` (`lib/screens/pdf_preview_screen.dart`).
