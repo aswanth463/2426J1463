@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b9d433a] - 2026-12-29 14:34:13 IST
+
+- **Progression**: `0f03f17` --> `b3074b6` --> `b9d433a`
+- **Old Commit Hash**: `0f03f17`
+- **New Commit Hash**: `b9d433a`
+- **Timestamp (IST)**: `2026-12-29 14:34:13 IST`
+- **Commit Message**: `feat(services): add Government Services module with 8 verified portals`
+
+### Progression Summary
+Added `OfficialLink` and `GovernmentService` models (`lib/models/government_service.dart`) and the offline `GovernmentServiceCatalog` (`lib/services/government_service_catalog.dart`) covering Aadhaar, PAN, Passport, Voter ID, Driving Licence, Ration Card, Income Certificate, and Community Certificate with verified HTTPS official portal links.
+Built `GovernmentServiceDetailScreen` displaying issuing authority, summary, validity, processing guidance, common uses, required documents checklist, safety note, and offline copy-to-clipboard official link cards.
+Wired all 8 services into `ExploreScreen` and updated `HomeScreen` category counts and Popular Documents to open detail views directly; hardened `StatusBadge` against narrow-screen overflow.
+Updated `README.md` with the verified official portals table and expanded `widget_test.dart`; verified `flutter analyze` (0 issues) and `flutter test` (10/10 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__14-00-50.log` (194 bytes, 2 window transitions).
+It grew by 14 bytes since the previous commit, reflecting only brief confirmation input rather than manual edits to the 12 module files.
+All active and rotated session log files remain local and unstaged in the working tree.
+No secret or credential patterns are referenced in the committed changes.
+
+---
+
 ## [0f03f17] - 2026-12-29 14:29:17 IST
 
 - **Progression**: `c088f2d` --> `e878e0b` --> `0f03f17`
