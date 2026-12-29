@@ -4,8 +4,44 @@ import 'package:material_ui/material_ui.dart';
 import 'package:filevia/app.dart';
 import 'package:filevia/constants/constants.dart';
 import 'package:filevia/providers/providers.dart';
+import 'package:filevia/services/services.dart';
 
 void main() {
+  test('GovernmentServiceCatalog contains all 8 required services with HTTPS links', () {
+    final titles = GovernmentServiceCatalog.services.map((s) => s.title).toSet();
+    expect(titles, {
+      'Aadhaar',
+      'PAN',
+      'Passport',
+      'Voter ID',
+      'Driving Licence',
+      'Ration Card',
+      'Income Certificate',
+      'Community Certificate',
+    });
+
+    for (final service in GovernmentServiceCatalog.services) {
+      expect(service.officialLinks, isNotEmpty);
+      expect(service.requiredDocuments, isNotEmpty);
+      expect(service.keyUses, isNotEmpty);
+      for (final link in service.officialLinks) {
+        expect(link.url, startsWith('https://'));
+        expect(link.domain, isNotEmpty);
+      }
+    }
+
+    expect(
+      GovernmentServiceCatalog.filter(category: 'Certificates')
+          .map((s) => s.title)
+          .toList(),
+      ['Income Certificate', 'Community Certificate'],
+    );
+    expect(
+      GovernmentServiceCatalog.filter(query: 'ration card').single.title,
+      'Ration Card',
+    );
+  });
+
   testWidgets('Home dashboard renders all sections cleanly on mobile',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -25,7 +61,7 @@ void main() {
     expect(find.text('Government Service Categories'), findsOneWidget);
     expect(find.text('Popular Documents'), findsOneWidget);
     expect(find.text('Recently Viewed'), findsOneWidget);
-    expect(find.text('Passport Renewal Guide'), findsOneWidget);
+    expect(find.text('Aadhaar'), findsWidgets);
     expect(find.text('Residency Certificate.pdf'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -60,21 +96,51 @@ void main() {
     await tester.pumpWidget(FileviaApp(navigationProvider: navProvider));
     await tester.pumpAndSettle();
 
-    // Tap Tax & Filings category tile on Home -> jumps to Explore filtered to Tax
-    await tester.ensureVisible(find.text('Tax & Filings').first);
-    await tester.tap(find.text('Tax & Filings').first);
+    // Tap Tax & PAN category tile on Home -> jumps to Explore filtered to Tax
+    await tester.ensureVisible(find.text('Tax & PAN').first);
+    await tester.tap(find.text('Tax & PAN').first);
     await tester.pumpAndSettle();
     expect(navProvider.currentDestination, AppDestination.explore);
-    expect(find.text('Tax & Filings'), findsOneWidget);
+    expect(find.text('PAN'), findsOneWidget);
 
-    // Go back Home and submit a search query
-    await tester.tap(find.text('Home'));
+    // Go back Home and submit a search query for driving
+    await tester.tap(
+      find.descendant(of: find.byType(NavigationBar), matching: find.text('Home')),
+    );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'passport');
+    await tester.enterText(find.byType(TextField).first, 'driving');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     expect(navProvider.currentDestination, AppDestination.explore);
-    expect(find.text('Citizen ID Records'), findsOneWidget);
+    expect(find.text('Driving Licence'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Opening a government service shows verified official links',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final navProvider = NavigationProvider(
+      initialDestination: AppDestination.explore,
+    );
+    addTearDown(navProvider.dispose);
+
+    await tester.pumpWidget(FileviaApp(navigationProvider: navProvider));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Government Services'), findsOneWidget);
+    await tester.tap(find.text('Aadhaar').first);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Unique Identification Authority of India (UIDAI)'),
+      findsOneWidget,
+    );
+    expect(find.text('https://uidai.gov.in'), findsOneWidget);
+    expect(find.text('https://myaadhaar.uidai.gov.in'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -91,19 +157,19 @@ void main() {
     await tester.pumpWidget(FileviaApp(navigationProvider: navProvider));
     await tester.pumpAndSettle();
 
+    final navBar = find.byType(NavigationBar);
+
     // Home
     expect(navProvider.currentDestination, AppDestination.home);
     expect(find.text('Welcome to Filevia'), findsOneWidget);
     expect(find.byType(NavigationDestination), findsNWidgets(5));
     expect(tester.takeException(), isNull);
 
-    final navBar = find.byType(NavigationBar);
-
-    // Explore
+    // Explore (Government Services)
     await tester.tap(find.descendant(of: navBar, matching: find.text('Explore')));
     await tester.pumpAndSettle();
     expect(navProvider.currentDestination, AppDestination.explore);
-    expect(find.text('Explore Services'), findsOneWidget);
+    expect(find.text('Government Services'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Saved Documents

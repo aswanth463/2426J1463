@@ -34,9 +34,12 @@ class StatusBadge extends StatelessWidget {
             Icon(icon, size: 14, color: colors.foreground),
             const SizedBox(width: 5),
           ],
-          Text(
-            label,
-            style: labelStyle?.copyWith(color: colors.foreground),
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: labelStyle?.copyWith(color: colors.foreground),
+            ),
           ),
         ],
       ),

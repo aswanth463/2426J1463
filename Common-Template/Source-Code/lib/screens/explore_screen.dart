@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/constants.dart';
+import '../models/models.dart';
 import '../providers/providers.dart';
+import '../services/services.dart';
 import '../widgets/widgets.dart';
+import 'government_service_detail_screen.dart';
 
-/// Directory screen for discovering Filevia document categories and services.
+/// Directory screen hosting all Government Services with live search,
+/// category filtering, and navigation to detailed official reference pages.
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key, this.navigationProvider});
 
@@ -18,67 +22,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = 'All';
   int _lastAppliedRevision = 0;
-
-  static const _categories = [
-    'All',
-    'Identity',
-    'Certificates',
-    'Property',
-    'Tax',
-    'Education',
-    'Transport',
-  ];
-
-  static const _services = [
-    (
-      category: 'Identity',
-      icon: Icons.badge_outlined,
-      title: 'Citizen ID Records',
-      description: 'Store and reference national ID cards, passports, and proofs.',
-      tone: AppTone.primary,
-      badge: 'Identity',
-    ),
-    (
-      category: 'Certificates',
-      icon: Icons.workspace_premium_outlined,
-      title: 'Vital Certificates',
-      description: 'Birth, marriage, and residency certificates organized by year.',
-      tone: AppTone.info,
-      badge: 'Certificates',
-    ),
-    (
-      category: 'Property',
-      icon: Icons.home_work_outlined,
-      title: 'Land & Housing Deeds',
-      description: 'Keep property titles, lease agreements, and survey maps handy.',
-      tone: AppTone.secondary,
-      badge: 'Property',
-    ),
-    (
-      category: 'Tax',
-      icon: Icons.receipt_long_outlined,
-      title: 'Tax & Filings',
-      description: 'Archive annual returns, payment receipts, and notices.',
-      tone: AppTone.success,
-      badge: 'Tax',
-    ),
-    (
-      category: 'Education',
-      icon: Icons.school_outlined,
-      title: 'Education Records',
-      description: 'Manage transcripts, diplomas, and professional licenses.',
-      tone: AppTone.warning,
-      badge: 'Education',
-    ),
-    (
-      category: 'Transport',
-      icon: Icons.directions_car_outlined,
-      title: 'Vehicle & Licensing',
-      description: 'Track driver licenses, registrations, and insurance PDFs.',
-      tone: AppTone.info,
-      badge: 'Transport',
-    ),
-  ];
 
   @override
   void initState() {
@@ -113,12 +56,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
       if (query != null) {
         _searchController.text = query;
       }
-      if (category != null && _categories.contains(category)) {
+      if (category != null &&
+          GovernmentServiceCatalog.categories.contains(category)) {
         _selectedCategory = category;
       } else if (query != null && query.isNotEmpty) {
         _selectedCategory = 'All';
       }
     });
+  }
+
+  void _openServiceDetail(GovernmentService service) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GovernmentServiceDetailScreen(service: service),
+      ),
+    );
   }
 
   @override
@@ -130,16 +82,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final query = _searchController.text.trim().toLowerCase();
-    final filtered = _services.where((item) {
-      final matchesCategory =
-          _selectedCategory == 'All' || item.category == _selectedCategory;
-      final matchesQuery = query.isEmpty ||
-          item.title.toLowerCase().contains(query) ||
-          item.description.toLowerCase().contains(query) ||
-          item.category.toLowerCase().contains(query);
-      return matchesCategory && matchesQuery;
-    }).toList();
+    final query = _searchController.text;
+    final filtered = GovernmentServiceCatalog.filter(
+      category: _selectedCategory,
+      query: query,
+    );
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -148,20 +95,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SectionHeader(
-                title: 'Explore Services',
+              SectionHeader(
+                title: 'Government Services',
                 subtitle:
-                    'Browse document categories and official record collections.',
+                    'Document checklists and verified official portal links.',
+                trailing: StatusBadge(
+                  label: '${filtered.length} services',
+                  tone: AppTone.primary,
+                  icon: Icons.verified_user_outlined,
+                ),
               ),
               const SizedBox(height: AppConstants.spacingMd),
               TextField(
                 controller: _searchController,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: 'Search categories',
-                  hintText: 'Try certificates, tax, or property',
+                  labelText: 'Search government services',
+                  hintText: 'Aadhaar, PAN, Passport, Ration Card...',
                   prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: query.isEmpty
+                  suffixIcon: query.trim().isEmpty
                       ? null
                       : IconButton(
                           tooltip: 'Clear search',
@@ -178,7 +130,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final category in _categories) ...[
+                    for (final category
+                        in GovernmentServiceCatalog.categories) ...[
                       ChoiceChip(
                         label: Text(category),
                         selected: _selectedCategory == category,
@@ -230,21 +183,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                       ? ServiceCard(
                                           icon: slice[col].icon,
                                           title: slice[col].title,
-                                          description: slice[col].description,
+                                          description:
+                                              slice[col].shortDescription,
                                           tone: slice[col].tone,
-                                          badgeLabel: slice[col].badge,
+                                          badgeLabel: slice[col].category,
                                           badgeTone: slice[col].tone,
-                                          onTap: () {
-                                            ScaffoldMessenger.of(context)
-                                              ..hideCurrentSnackBar()
-                                              ..showSnackBar(
-                                                SnackBar(
-                                                  content: Text(
-                                                    'Selected ${slice[col].title}',
-                                                  ),
-                                                ),
-                                              );
-                                          },
+                                          onTap: () =>
+                                              _openServiceDetail(slice[col]),
                                         )
                                       : const SizedBox.shrink(),
                                 ),

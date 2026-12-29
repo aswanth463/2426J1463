@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/constants.dart';
 import '../models/models.dart';
 import '../providers/providers.dart';
+import '../services/services.dart';
 import '../widgets/widgets.dart';
+import 'government_service_detail_screen.dart';
 
 /// Filevia Home Dashboard with welcome banner, search bar, quick actions,
 /// government service categories, popular documents, and recently viewed items.
@@ -24,103 +26,103 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
 
-  static const List<ServiceCategoryItem> _categories = [
+  static final List<ServiceCategoryItem> _categories = [
     ServiceCategoryItem(
       id: 'cat-identity',
       title: 'Identity',
-      subtitle: 'IDs & passports',
+      subtitle: 'Aadhaar, Passport, Voter',
       icon: Icons.badge_outlined,
       tone: AppTone.primary,
-      documentCount: 8,
+      documentCount: GovernmentServiceCatalog.countByCategory('Identity'),
       filterKey: 'Identity',
     ),
     ServiceCategoryItem(
-      id: 'cat-certificates',
-      title: 'Certificates',
-      subtitle: 'Birth & residency',
-      icon: Icons.workspace_premium_outlined,
-      tone: AppTone.info,
-      documentCount: 12,
-      filterKey: 'Certificates',
-    ),
-    ServiceCategoryItem(
-      id: 'cat-property',
-      title: 'Property',
-      subtitle: 'Deeds & surveys',
-      icon: Icons.home_work_outlined,
-      tone: AppTone.secondary,
-      documentCount: 6,
-      filterKey: 'Property',
-    ),
-    ServiceCategoryItem(
       id: 'cat-tax',
-      title: 'Tax & Filings',
-      subtitle: 'Returns & receipts',
-      icon: Icons.receipt_long_outlined,
+      title: 'Tax & PAN',
+      subtitle: 'PAN & e-Filing',
+      icon: Icons.credit_card_outlined,
       tone: AppTone.success,
-      documentCount: 9,
+      documentCount: GovernmentServiceCatalog.countByCategory('Tax'),
       filterKey: 'Tax',
-    ),
-    ServiceCategoryItem(
-      id: 'cat-education',
-      title: 'Education',
-      subtitle: 'Degrees & licenses',
-      icon: Icons.school_outlined,
-      tone: AppTone.warning,
-      documentCount: 5,
-      filterKey: 'Education',
     ),
     ServiceCategoryItem(
       id: 'cat-transport',
       title: 'Transport',
-      subtitle: 'Vehicles & permits',
+      subtitle: 'Driving Licence',
       icon: Icons.directions_car_outlined,
-      tone: AppTone.error,
-      documentCount: 4,
+      tone: AppTone.warning,
+      documentCount: GovernmentServiceCatalog.countByCategory('Transport'),
       filterKey: 'Transport',
+    ),
+    ServiceCategoryItem(
+      id: 'cat-welfare',
+      title: 'Welfare',
+      subtitle: 'Ration Card & NFSA',
+      icon: Icons.shopping_basket_outlined,
+      tone: AppTone.error,
+      documentCount: GovernmentServiceCatalog.countByCategory('Welfare'),
+      filterKey: 'Welfare',
+    ),
+    ServiceCategoryItem(
+      id: 'cat-certificates',
+      title: 'Certificates',
+      subtitle: 'Income & Community',
+      icon: Icons.workspace_premium_outlined,
+      tone: AppTone.info,
+      documentCount: GovernmentServiceCatalog.countByCategory('Certificates'),
+      filterKey: 'Certificates',
+    ),
+    ServiceCategoryItem(
+      id: 'cat-all',
+      title: 'All Services',
+      subtitle: 'Full directory',
+      icon: Icons.account_balance_outlined,
+      tone: AppTone.secondary,
+      documentCount: GovernmentServiceCatalog.countByCategory('All'),
+      filterKey: 'All',
     ),
   ];
 
   static const List<PopularDocumentItem> _popularDocuments = [
     PopularDocumentItem(
-      id: 'pop-1',
-      title: 'Passport Renewal Guide',
-      department: 'Civil Identity Office',
+      id: 'aadhaar',
+      title: 'Aadhaar',
+      department: 'UIDAI',
       category: 'Identity',
-      icon: Icons.menu_book_outlined,
+      icon: Icons.fingerprint_rounded,
       tone: AppTone.primary,
-      statusLabel: 'Popular',
+      statusLabel: 'Essential',
       statusTone: AppTone.info,
     ),
     PopularDocumentItem(
-      id: 'pop-2',
-      title: 'Income Tax Return Checklist',
-      department: 'Revenue & Taxation',
+      id: 'pan',
+      title: 'PAN',
+      department: 'Income Tax Department',
       category: 'Tax',
-      icon: Icons.fact_check_outlined,
+      icon: Icons.credit_card_outlined,
       tone: AppTone.success,
-      statusLabel: 'Updated',
+      statusLabel: 'Popular',
       statusTone: AppTone.success,
     ),
     PopularDocumentItem(
-      id: 'pop-3',
-      title: 'Birth Certificate Request',
-      department: 'Vital Records Registry',
-      category: 'Certificates',
-      icon: Icons.assignment_outlined,
+      id: 'passport',
+      title: 'Passport',
+      department: 'Ministry of External Affairs',
+      category: 'Identity',
+      icon: Icons.menu_book_outlined,
       tone: AppTone.info,
-      statusLabel: 'Essential',
-      statusTone: AppTone.warning,
+      statusLabel: 'Official',
+      statusTone: AppTone.info,
     ),
     PopularDocumentItem(
-      id: 'pop-4',
-      title: 'Property Deed Summary',
-      department: 'Land Registration Dept.',
-      category: 'Property',
-      icon: Icons.gavel_outlined,
-      tone: AppTone.secondary,
-      statusLabel: 'Popular',
-      statusTone: AppTone.info,
+      id: 'income-certificate',
+      title: 'Income Certificate',
+      department: 'State e-District / ServicePlus',
+      category: 'Certificates',
+      icon: Icons.receipt_long_outlined,
+      tone: AppTone.warning,
+      statusLabel: 'Updated',
+      statusTone: AppTone.warning,
     ),
   ];
 
@@ -163,6 +165,19 @@ class _HomeScreenState extends State<HomeScreen> {
   void _submitSearch([String? raw]) {
     final query = (raw ?? _searchController.text).trim();
     widget.navigationProvider.openExplore(query: query);
+  }
+
+  void _openPopularDocument(PopularDocumentItem doc) {
+    final service = GovernmentServiceCatalog.findById(doc.id);
+    if (service != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GovernmentServiceDetailScreen(service: service),
+        ),
+      );
+      return;
+    }
+    widget.navigationProvider.openExplore(category: doc.category, query: '');
   }
 
   @override
@@ -212,7 +227,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: AppConstants.spacingXl),
               SectionHeader(
                 title: 'Popular Documents',
-                subtitle: 'Frequently accessed checklists and forms.',
+                subtitle: 'Frequently accessed checklists and verified links.',
                 trailing: TextButton.icon(
                   onPressed: () => nav.openExplore(category: 'All', query: ''),
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),
@@ -222,8 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: AppConstants.spacingMd),
               _PopularDocumentsGrid(
                 documents: _popularDocuments,
-                onOpenDocument: (doc) =>
-                    nav.openExplore(category: doc.category, query: ''),
+                onOpenDocument: _openPopularDocument,
               ),
               const SizedBox(height: AppConstants.spacingXl),
               SectionHeader(
@@ -332,7 +346,7 @@ class _WelcomeBanner extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: Text(
-              'Search government service categories, review popular document checklists, and reach your saved records offline.',
+              'Search government services, review required documents, and copy verified official portal links offline.',
               style: textTheme.bodyLarge?.copyWith(
                 color: Colors.white.withValues(alpha: 0.88),
               ),
@@ -354,7 +368,7 @@ class _WelcomeBanner extends StatelessWidget {
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: Colors.white,
-                    hintText: 'Search passports, tax receipts, certificates...',
+                    hintText: 'Search Aadhaar, PAN, Passport, Ration Card...',
                     hintStyle: textTheme.bodyMedium?.copyWith(
                       color: AppColors.lightTextMuted,
                     ),
@@ -503,7 +517,8 @@ class _CategoriesGrid extends StatelessWidget {
                 icon: category.icon,
                 title: category.title,
                 subtitle: category.subtitle,
-                countLabel: '${category.documentCount} guides',
+                countLabel:
+                    '${category.documentCount} ${category.documentCount == 1 ? 'service' : 'services'}',
                 tone: category.tone,
                 onTap: () => onSelectCategory(category),
               ),

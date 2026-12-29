@@ -5,4 +5,5 @@ abstract final class AppRoutes {
   static const String saved = '/saved';
   static const String history = '/history';
   static const String profile = '/profile';
+  static const String serviceDetail = '/service-detail';
 }

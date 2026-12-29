@@ -27,6 +27,7 @@ Common-Template/
 │   │   ├── models/                 # Immutable domain models
 │   │   │   ├── document_entry.dart
 │   │   │   ├── file_item.dart
+│   │   │   ├── government_service.dart
 │   │   │   └── models.dart
 │   │   ├── providers/              # State management (ChangeNotifier)
 │   │   │   ├── navigation_provider.dart
@@ -34,13 +35,15 @@ Common-Template/
 │   │   │   └── providers.dart
 │   │   ├── screens/                # Shell & full-page feature screens
 │   │   │   ├── explore_screen.dart
+│   │   │   ├── government_service_detail_screen.dart
 │   │   │   ├── history_screen.dart
 │   │   │   ├── home_screen.dart
 │   │   │   ├── main_shell_screen.dart
 │   │   │   ├── profile_screen.dart
 │   │   │   ├── saved_documents_screen.dart
 │   │   │   └── screens.dart
-│   │   ├── services/               # Storage & platform service contracts
+│   │   ├── services/               # Service catalogs & storage contracts
+│   │   │   ├── government_service_catalog.dart
 │   │   │   ├── storage_service.dart
 │   │   │   └── services.dart
 │   │   └── widgets/                # Reusable rounded card, badge, icon & layout components
@@ -85,6 +88,20 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### Government Services Module
+Implemented via `GovernmentService` (`lib/models/government_service.dart`), `GovernmentServiceCatalog` (`lib/services/government_service_catalog.dart`), `ExploreScreen`, and `GovernmentServiceDetailScreen`. Tapping any service card shows validity, processing guidance, common uses, required documents, and verified official reference links with offline copy-to-clipboard support.
+
+| Service | Category | Issuing Authority | Verified Official Links |
+| :--- | :--- | :--- | :--- |
+| Aadhaar | Identity | UIDAI | `https://uidai.gov.in`, `https://myaadhaar.uidai.gov.in` |
+| PAN | Tax | Income Tax Department | `https://www.incometax.gov.in`, `https://onlineservices.proteantech.in/paam/endUserRegisterContact.html`, `https://www.pan.utiitsl.com` |
+| Passport | Identity | Ministry of External Affairs | `https://www.passportindia.gov.in` |
+| Voter ID | Identity | Election Commission of India | `https://voters.eci.gov.in` |
+| Driving Licence | Transport | MoRTH / Parivahan Sewa | `https://parivahan.gov.in`, `https://sarathi.parivahan.gov.in` |
+| Ration Card | Welfare | NFSA / State Food Depts. | `https://nfsa.gov.in`, `https://web.umang.gov.in` |
+| Income Certificate | Certificates | State Revenue / e-District | `https://serviceonline.gov.in`, `https://web.umang.gov.in` |
+| Community Certificate | Certificates | State Revenue / e-District | `https://serviceonline.gov.in`, `https://web.umang.gov.in` |
 
 ## UI Design System
 
