@@ -11,9 +11,14 @@ import 'government_service_detail_screen.dart';
 /// Directory screen hosting all Government Services with live search,
 /// category filtering, and navigation to detailed official reference pages.
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key, this.navigationProvider});
+  const ExploreScreen({
+    super.key,
+    this.navigationProvider,
+    this.savedProvider,
+  });
 
   final NavigationProvider? navigationProvider;
+  final SavedDocumentsProvider? savedProvider;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -69,7 +74,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void _openServiceDetail(GovernmentService service) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => GovernmentServiceDetailScreen(service: service),
+        builder: (_) => GovernmentServiceDetailScreen(
+          service: service,
+          savedProvider: widget.savedProvider,
+        ),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../constants/constants.dart';
 import '../models/models.dart';
+import '../providers/providers.dart';
 import '../services/services.dart';
 import '../widgets/widgets.dart';
 import 'category_document_detail_screen.dart';
@@ -10,9 +11,14 @@ import 'government_service_detail_screen.dart';
 /// Complete document category directory organizing Filevia records into
 /// Identity, Education, Financial, Address Proof, and Government Certificates.
 class DocumentCategoriesScreen extends StatefulWidget {
-  const DocumentCategoriesScreen({super.key, this.initialCategoryId = 'all'});
+  const DocumentCategoriesScreen({
+    super.key,
+    this.initialCategoryId = 'all',
+    this.savedProvider,
+  });
 
   final String initialCategoryId;
+  final SavedDocumentsProvider? savedProvider;
 
   @override
   State<DocumentCategoriesScreen> createState() =>
@@ -42,7 +48,10 @@ class _DocumentCategoriesScreenState extends State<DocumentCategoriesScreen> {
       if (service != null) {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => GovernmentServiceDetailScreen(service: service),
+            builder: (_) => GovernmentServiceDetailScreen(
+              service: service,
+              savedProvider: widget.savedProvider,
+            ),
           ),
         );
         return;
@@ -51,7 +60,10 @@ class _DocumentCategoriesScreenState extends State<DocumentCategoriesScreen> {
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => CategoryDocumentDetailScreen(document: item),
+        builder: (_) => CategoryDocumentDetailScreen(
+          document: item,
+          savedProvider: widget.savedProvider,
+        ),
       ),
     );
   }
@@ -153,6 +165,7 @@ class _DocumentCategoriesScreenState extends State<DocumentCategoriesScreen> {
                           const SizedBox(height: AppConstants.spacingLg),
                         _CategorySectionCard(
                           category: visibleCategories[i],
+                          savedProvider: widget.savedProvider,
                           onOpenDocument: _openDocument,
                         ),
                       ],
@@ -170,10 +183,12 @@ class _DocumentCategoriesScreenState extends State<DocumentCategoriesScreen> {
 class _CategorySectionCard extends StatelessWidget {
   const _CategorySectionCard({
     required this.category,
+    required this.savedProvider,
     required this.onOpenDocument,
   });
 
   final DocumentCategoryItem category;
+  final SavedDocumentsProvider? savedProvider;
   final ValueChanged<CategoryDocumentItem> onOpenDocument;
 
   @override
@@ -216,6 +231,53 @@ class _CategorySectionCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (savedProvider != null)
+                ListenableBuilder(
+                  listenable: savedProvider!,
+                  builder: (context, _) {
+                    final provider = savedProvider!;
+                    final saved = provider.isSaved(
+                      category.id,
+                      SavedEntryType.category,
+                    );
+                    return IconButton(
+                      tooltip: saved ? 'Remove category bookmark' : 'Save category',
+                      icon: Icon(
+                        saved
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_outline_rounded,
+                        color: saved
+                            ? Theme.of(context).colorScheme.primary
+                            : null,
+                      ),
+                      onPressed: () async {
+                        final nowSaved = await provider.toggleSave(
+                          targetId: category.id,
+                          title: category.title,
+                          subtitle:
+                              'Category with ${category.documents.length} documents',
+                          type: SavedEntryType.category,
+                          folder: category.title == 'Identity' ||
+                                  category.title == 'Education'
+                              ? category.title
+                              : 'General',
+                        );
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                nowSaved
+                                    ? 'Saved ${category.title} category'
+                                    : 'Removed ${category.title} category',
+                              ),
+                            ),
+                          );
+                      },
+                    );
+                  },
+                ),
             ],
           ),
           const SizedBox(height: AppConstants.spacingMd),

@@ -21,12 +21,14 @@ class HomeScreen extends StatefulWidget {
     required this.navigationProvider,
     required this.searchProvider,
     required this.checklistProvider,
+    required this.savedProvider,
   });
 
   final ThemeProvider themeProvider;
   final NavigationProvider navigationProvider;
   final SearchProvider searchProvider;
   final ChecklistProvider checklistProvider;
+  final SavedDocumentsProvider savedProvider;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -177,6 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute<void>(
         builder: (_) => SearchScreen(
           searchProvider: widget.searchProvider,
+          savedProvider: widget.savedProvider,
           initialQuery: query,
         ),
       ),
@@ -188,7 +191,10 @@ class _HomeScreenState extends State<HomeScreen> {
     if (service != null) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => GovernmentServiceDetailScreen(service: service),
+          builder: (_) => GovernmentServiceDetailScreen(
+            service: service,
+            savedProvider: widget.savedProvider,
+          ),
         ),
       );
       return;
@@ -371,7 +377,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const DocumentCategoriesScreen(),
+                        builder: (_) => DocumentCategoriesScreen(
+                          savedProvider: widget.savedProvider,
+                        ),
                       ),
                     );
                   },

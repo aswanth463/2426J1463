@@ -12,12 +12,14 @@ class FileviaApp extends StatefulWidget {
     this.navigationProvider,
     this.searchProvider,
     this.checklistProvider,
+    this.savedProvider,
   });
 
   final ThemeProvider? themeProvider;
   final NavigationProvider? navigationProvider;
   final SearchProvider? searchProvider;
   final ChecklistProvider? checklistProvider;
+  final SavedDocumentsProvider? savedProvider;
 
   @override
   State<FileviaApp> createState() => _FileviaAppState();
@@ -28,10 +30,12 @@ class _FileviaAppState extends State<FileviaApp> {
   late final NavigationProvider _navigationProvider;
   late final SearchProvider _searchProvider;
   late final ChecklistProvider _checklistProvider;
+  late final SavedDocumentsProvider _savedProvider;
   late final bool _ownsThemeProvider;
   late final bool _ownsNavigationProvider;
   late final bool _ownsSearchProvider;
   late final bool _ownsChecklistProvider;
+  late final bool _ownsSavedProvider;
 
   @override
   void initState() {
@@ -46,6 +50,11 @@ class _FileviaAppState extends State<FileviaApp> {
     _checklistProvider = widget.checklistProvider ?? ChecklistProvider();
     if (!_checklistProvider.isLoaded) {
       _checklistProvider.loadChecklists();
+    }
+    _ownsSavedProvider = widget.savedProvider == null;
+    _savedProvider = widget.savedProvider ?? SavedDocumentsProvider();
+    if (!_savedProvider.isLoaded) {
+      _savedProvider.load();
     }
   }
 
@@ -63,6 +72,9 @@ class _FileviaAppState extends State<FileviaApp> {
     if (_ownsChecklistProvider) {
       _checklistProvider.dispose();
     }
+    if (_ownsSavedProvider) {
+      _savedProvider.dispose();
+    }
     super.dispose();
   }
 
@@ -73,6 +85,7 @@ class _FileviaAppState extends State<FileviaApp> {
       navigationProvider: _navigationProvider,
       searchProvider: _searchProvider,
       checklistProvider: _checklistProvider,
+      savedProvider: _savedProvider,
     );
   }
 
@@ -94,15 +107,18 @@ class _FileviaAppState extends State<FileviaApp> {
                   navigationProvider: _navigationProvider,
                   searchProvider: _searchProvider,
                   checklistProvider: _checklistProvider,
+                  savedProvider: _savedProvider,
                 ),
             AppRoutes.explore: (_) => _buildShellFor(AppDestination.explore),
             AppRoutes.saved: (_) => _buildShellFor(AppDestination.saved),
             AppRoutes.history: (_) => _buildShellFor(AppDestination.history),
             AppRoutes.profile: (_) => _buildShellFor(AppDestination.profile),
-            AppRoutes.documentCategories: (_) =>
-                const DocumentCategoriesScreen(),
+            AppRoutes.documentCategories: (_) => DocumentCategoriesScreen(
+                  savedProvider: _savedProvider,
+                ),
             AppRoutes.search: (_) => SearchScreen(
                   searchProvider: _searchProvider,
+                  savedProvider: _savedProvider,
                 ),
             AppRoutes.namingHelper: (_) => const DocumentNamingHelperScreen(),
             AppRoutes.compareDocuments: (_) => const DocumentComparisonScreen(),

@@ -5,4 +5,5 @@ export 'document_guidance.dart';
 export 'file_item.dart';
 export 'government_service.dart';
 export 'naming_request.dart';
+export 'saved_entry.dart';
 export 'search_result.dart';

@@ -15,10 +15,12 @@ class SearchScreen extends StatefulWidget {
   const SearchScreen({
     super.key,
     required this.searchProvider,
+    this.savedProvider,
     this.initialQuery,
   });
 
   final SearchProvider searchProvider;
+  final SavedDocumentsProvider? savedProvider;
   final String? initialQuery;
 
   @override
@@ -78,7 +80,10 @@ class _SearchScreenState extends State<SearchScreen> {
     if (item.service != null) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => GovernmentServiceDetailScreen(service: item.service!),
+          builder: (_) => GovernmentServiceDetailScreen(
+            service: item.service!,
+            savedProvider: widget.savedProvider,
+          ),
         ),
       );
       return;
@@ -88,7 +93,10 @@ class _SearchScreenState extends State<SearchScreen> {
     if (doc != null) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => CategoryDocumentDetailScreen(document: doc),
+          builder: (_) => CategoryDocumentDetailScreen(
+            document: doc,
+            savedProvider: widget.savedProvider,
+          ),
         ),
       );
     }

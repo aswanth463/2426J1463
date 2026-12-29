@@ -18,12 +18,14 @@ class MainShellScreen extends StatelessWidget {
     required this.navigationProvider,
     required this.searchProvider,
     required this.checklistProvider,
+    required this.savedProvider,
   });
 
   final ThemeProvider themeProvider;
   final NavigationProvider navigationProvider;
   final SearchProvider searchProvider;
   final ChecklistProvider checklistProvider;
+  final SavedDocumentsProvider savedProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +75,7 @@ class MainShellScreen extends StatelessWidget {
                     MaterialPageRoute<void>(
                       builder: (_) => SearchScreen(
                         searchProvider: searchProvider,
+                        savedProvider: savedProvider,
                       ),
                     ),
                   );
@@ -97,14 +100,19 @@ class MainShellScreen extends StatelessWidget {
                 navigationProvider: navigationProvider,
                 searchProvider: searchProvider,
                 checklistProvider: checklistProvider,
+                savedProvider: savedProvider,
               ),
-              ExploreScreen(navigationProvider: navigationProvider),
-              const SavedDocumentsScreen(),
+              ExploreScreen(
+                navigationProvider: navigationProvider,
+                savedProvider: savedProvider,
+              ),
+              SavedDocumentsScreen(savedProvider: savedProvider),
               const HistoryScreen(),
               ProfileScreen(
                 themeProvider: themeProvider,
                 navigationProvider: navigationProvider,
                 checklistProvider: checklistProvider,
+                savedProvider: savedProvider,
               ),
             ],
           ),

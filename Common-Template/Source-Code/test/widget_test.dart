@@ -10,6 +10,92 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('SavedDocumentsProvider persists bookmarks and folder moves locally',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+
+    final provider1 = SavedDocumentsProvider();
+    addTearDown(provider1.dispose);
+    await provider1.load();
+    expect(provider1.entries.length, 3);
+    expect(provider1.isSaved('aadhaar', SavedEntryType.guidance), isTrue);
+
+    final added = await provider1.addCustomDocument(
+      title: 'Passport Copy',
+      subtitle: 'Front and back scan',
+      folder: 'Travel',
+    );
+    expect(provider1.folders, contains('Travel'));
+
+    await provider1.moveToFolder(added.id, 'Identity');
+    await provider1.toggleSave(
+      targetId: 'education',
+      title: 'Education',
+      subtitle: 'Category with 4 documents',
+      type: SavedEntryType.category,
+      folder: 'Education',
+    );
+
+    final provider2 = SavedDocumentsProvider();
+    addTearDown(provider2.dispose);
+    await provider2.load();
+    expect(provider2.isSaved('education', SavedEntryType.category), isTrue);
+    final moved = provider2.entries.firstWhere((e) => e.id == added.id);
+    expect(moved.folder, 'Identity');
+
+    await provider2.removeById(added.id);
+    expect(provider2.entries.any((e) => e.id == added.id), isFalse);
+  });
+
+  testWidgets('SavedDocumentsScreen supports save, organize, filter, and remove',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final savedProvider = SavedDocumentsProvider();
+    addTearDown(savedProvider.dispose);
+    await savedProvider.load();
+
+    final navProvider = NavigationProvider(
+      initialDestination: AppDestination.saved,
+    );
+    addTearDown(navProvider.dispose);
+
+    await tester.pumpWidget(
+      FileviaApp(
+        navigationProvider: navProvider,
+        savedProvider: savedProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved Documents'), findsWidgets);
+    expect(find.text('Aadhaar'), findsOneWidget);
+    expect(find.text('PAN'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Save a custom document into a new folder
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Lease Agreement');
+    await tester.enterText(find.byType(TextField).last, 'Housing');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Lease Agreement'), findsOneWidget);
+    expect(savedProvider.folders, contains('Housing'));
+    expect(tester.takeException(), isNull);
+
+    // Remove the newly saved document with Undo snackbar
+    await tester.tap(find.byTooltip('Remove bookmark').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Lease Agreement'), findsNothing);
+    expect(find.text('Undo'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('ChecklistProvider persists checklists and progress locally', () async {
     SharedPreferences.setMockInitialValues({});
 
@@ -601,7 +687,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(navProvider.currentDestination, AppDestination.saved);
     expect(find.text('Saved Documents'), findsWidgets);
-    expect(find.text('Residency Certificate.pdf'), findsWidgets);
+    expect(find.text('Aadhaar'), findsWidgets);
     expect(tester.takeException(), isNull);
 
     // History

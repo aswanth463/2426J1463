@@ -32,11 +32,13 @@ Common-Template/
 │   │   │   ├── file_item.dart
 │   │   │   ├── government_service.dart
 │   │   │   ├── naming_request.dart
+│   │   │   ├── saved_entry.dart
 │   │   │   ├── search_result.dart
 │   │   │   └── models.dart
 │   │   ├── providers/              # State management (ChangeNotifier)
 │   │   │   ├── checklist_provider.dart
 │   │   │   ├── navigation_provider.dart
+│   │   │   ├── saved_documents_provider.dart
 │   │   │   ├── search_provider.dart
 │   │   │   ├── theme_provider.dart
 │   │   │   └── providers.dart
@@ -63,6 +65,7 @@ Common-Template/
 │   │   │   ├── document_naming_service.dart
 │   │   │   ├── document_search_service.dart
 │   │   │   ├── government_service_catalog.dart
+│   │   │   ├── saved_documents_storage_service.dart
 │   │   │   ├── storage_service.dart
 │   │   │   └── services.dart
 │   │   └── widgets/                # Reusable rounded card, badge, icon & layout components
@@ -98,7 +101,7 @@ Common-Template/
 | :--- | :--- | :--- | :--- | :--- |
 | Home | `Filevia` | `/` | `HomeScreen` | Welcome banner, live search bar, quick actions, service categories, popular & recently viewed documents |
 | Explore | `Explore` | `/explore` | `ExploreScreen` | Live search + category filter chips across document categories |
-| Saved | `Saved Documents` | `/saved` | `SavedDocumentsScreen` | `FileItem` list with filter chips and bookmark toggling |
+| Saved | `Saved Documents` | `/saved` | `SavedDocumentsScreen` | Locally persisted bookmarks for documents, categories & guidance with folders |
 | History | `History` | `/history` | `HistoryScreen` | Chronological activity ledger with action filters |
 | Profile | `Profile` | `/profile` | `ProfileScreen` | Offline-first local profile, Light/System/Dark theme selector, quick links |
 
@@ -108,6 +111,13 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### Saved Documents (`/saved`)
+Offline-first bookmark manager powered by `SavedEntry` / `SavedEntryType` (`lib/models/saved_entry.dart`), `SavedDocumentsStorageService` (`lib/services/saved_documents_storage_service.dart`, persisted via `shared_preferences`), `SavedDocumentsProvider`, and `SavedDocumentsScreen`.
+- Bookmark **documents**, **categories**, and verified **government guidance** from `DocumentCategoriesScreen`, `GovernmentServiceDetailScreen`, and `CategoryDocumentDetailScreen`.
+- Save custom document references, **view** linked detail/category screens in one tap, **remove** bookmarks with **Undo**, and **organize** items into folders (including creating custom folders).
+- Filter saved items by type (`All`, `Document`, `Guidance`, `Category`) and folder (`All Folders` + user folders).
+- Persists automatically under `filevia_saved_entries_v1` with 3 starter bookmarks seeded on first launch (`Aadhaar`, `PAN`, `Identity`).
 
 ### Interactive Document Checklists (`/checklists`)
 Offline-first checklist tracker powered by `DocumentChecklist` / `ChecklistItem` (`lib/models/document_checklist.dart`), `ChecklistStorageService` (`lib/services/checklist_storage_service.dart`, persisted via `shared_preferences`), `ChecklistProvider`, `ChecklistsScreen`, and `ChecklistDetailScreen`.
