@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/constants.dart';
 import '../providers/providers.dart';
 import '../widgets/widgets.dart';
+import 'document_categories_screen.dart';
 
 /// Displays local profile details, appearance preferences, and quick links.
 class ProfileScreen extends StatelessWidget {
@@ -137,6 +138,27 @@ class ProfileScreen extends StatelessWidget {
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => navigationProvider
                           .selectDestination(AppDestination.history),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      leading: const IconTile(
+                        icon: Icons.folder_copy_outlined,
+                        tone: AppTone.warning,
+                        size: 40,
+                        iconSize: AppConstants.iconSm,
+                      ),
+                      title: const Text('Document Categories'),
+                      subtitle: const Text(
+                        'Identity, Education, Financial & more',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const DocumentCategoriesScreen(),
+                          ),
+                        );
+                      },
                     ),
                     const Divider(),
                     ListTile(

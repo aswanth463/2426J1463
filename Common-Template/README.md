@@ -25,6 +25,7 @@ Common-Template/
 │   │   │   ├── app_typography.dart
 │   │   │   └── constants.dart
 │   │   ├── models/                 # Immutable domain models
+│   │   │   ├── document_category.dart
 │   │   │   ├── document_entry.dart
 │   │   │   ├── file_item.dart
 │   │   │   ├── government_service.dart
@@ -34,6 +35,8 @@ Common-Template/
 │   │   │   ├── theme_provider.dart
 │   │   │   └── providers.dart
 │   │   ├── screens/                # Shell & full-page feature screens
+│   │   │   ├── category_document_detail_screen.dart
+│   │   │   ├── document_categories_screen.dart
 │   │   │   ├── explore_screen.dart
 │   │   │   ├── government_service_detail_screen.dart
 │   │   │   ├── history_screen.dart
@@ -43,6 +46,7 @@ Common-Template/
 │   │   │   ├── saved_documents_screen.dart
 │   │   │   └── screens.dart
 │   │   ├── services/               # Service catalogs & storage contracts
+│   │   │   ├── document_category_catalog.dart
 │   │   │   ├── government_service_catalog.dart
 │   │   │   ├── storage_service.dart
 │   │   │   └── services.dart
@@ -88,6 +92,19 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### Document Categories Screen (`/document-categories`)
+`DocumentCategoriesScreen` organizes 20 documents across 5 structured collections (`DocumentCategoryCatalog`), each with category icons, descriptions, search + filter chips, and working detail navigation. Documents matching one of the 8 central portals open `GovernmentServiceDetailScreen` (with verified official links); all other entries open `CategoryDocumentDetailScreen` (with recommended format and checklist tips).
+
+| Category | Documents Included | Count |
+| :--- | :--- | :--- |
+| Identity | Aadhaar, Passport, Voter ID, Driving Licence | 4 |
+| Education | 10th / SSLC Marksheet, 12th / Higher Secondary Marksheet, Degree Certificate & Transcript, Transfer / Migration Certificate | 4 |
+| Financial | PAN, Bank Account Statement, Salary Slip / Income Proof, Insurance Policy Document | 4 |
+| Address Proof | Ration Card, Utility Bill, Rental / Lease Agreement, Property Tax Receipt | 4 |
+| Government Certificates | Income Certificate, Community Certificate, Birth Certificate, Residency / Domicile Certificate | 4 |
+
+Reachable from **Home → See all**, **Profile → Document Categories**, or route `/document-categories`.
 
 ### Government Services Module
 Implemented via `GovernmentService` (`lib/models/government_service.dart`), `GovernmentServiceCatalog` (`lib/services/government_service_catalog.dart`), `ExploreScreen`, and `GovernmentServiceDetailScreen`. Tapping any service card shows validity, processing guidance, common uses, required documents, and verified official reference links with offline copy-to-clipboard support.

@@ -7,6 +7,76 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('DocumentCategoryCatalog organizes all 5 categories with valid links', () {
+    final titles =
+        DocumentCategoryCatalog.categories.map((c) => c.title).toList();
+    expect(titles, [
+      'Identity',
+      'Education',
+      'Financial',
+      'Address Proof',
+      'Government Certificates',
+    ]);
+    expect(DocumentCategoryCatalog.totalDocuments, 20);
+
+    for (final category in DocumentCategoryCatalog.categories) {
+      expect(category.description, isNotEmpty);
+      expect(category.documents, isNotEmpty);
+      for (final doc in category.documents) {
+        if (doc.linkedServiceId != null) {
+          expect(
+            GovernmentServiceCatalog.findById(doc.linkedServiceId!),
+            isNotNull,
+          );
+        }
+      }
+    }
+  });
+
+  testWidgets('DocumentCategoriesScreen renders 5 categories and navigates to detail views',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final navProvider = NavigationProvider();
+    addTearDown(navProvider.dispose);
+
+    await tester.pumpWidget(FileviaApp(navigationProvider: navProvider));
+    await tester.pumpAndSettle();
+
+    // Open Document Categories from Home -> See all
+    await tester.ensureVisible(find.text('See all'));
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Document Categories'), findsOneWidget);
+    expect(find.text('Identity'), findsWidgets);
+    expect(find.text('Education'), findsWidgets);
+    expect(find.text('Financial'), findsWidgets);
+    expect(find.text('Address Proof'), findsWidgets);
+    expect(find.text('Government Certificates'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    // Tap linked document (Aadhaar) -> opens verified GovernmentServiceDetailScreen
+    await tester.ensureVisible(find.text('Aadhaar'));
+    await tester.tap(find.text('Aadhaar'));
+    await tester.pumpAndSettle();
+    expect(find.text('https://uidai.gov.in'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Go back and tap non-linked document (10th / SSLC Marksheet) -> opens CategoryDocumentDetailScreen
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('10th / SSLC Marksheet'));
+    await tester.tap(find.text('10th / SSLC Marksheet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recommended Format'), findsOneWidget);
+    expect(find.text('Checklist & Storage Tips'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('GovernmentServiceCatalog contains all 8 required services with HTTPS links', () {
     final titles = GovernmentServiceCatalog.services.map((s) => s.title).toSet();
     expect(titles, {

@@ -74,6 +74,8 @@ class _FileviaAppState extends State<FileviaApp> {
             AppRoutes.saved: (_) => _buildShellFor(AppDestination.saved),
             AppRoutes.history: (_) => _buildShellFor(AppDestination.history),
             AppRoutes.profile: (_) => _buildShellFor(AppDestination.profile),
+            AppRoutes.documentCategories: (_) =>
+                const DocumentCategoriesScreen(),
           },
         );
       },

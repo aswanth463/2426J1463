@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../providers/providers.dart';
 import '../services/services.dart';
 import '../widgets/widgets.dart';
+import 'document_categories_screen.dart';
 import 'government_service_detail_screen.dart';
 
 /// Filevia Home Dashboard with welcome banner, search bar, quick actions,
@@ -213,7 +214,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: 'Government Service Categories',
                 subtitle: 'Browse official records organized by department.',
                 trailing: TextButton.icon(
-                  onPressed: () => nav.openExplore(category: 'All', query: ''),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DocumentCategoriesScreen(),
+                      ),
+                    );
+                  },
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                   label: const Text('See all'),
                 ),

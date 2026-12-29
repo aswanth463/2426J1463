@@ -6,4 +6,5 @@ abstract final class AppRoutes {
   static const String history = '/history';
   static const String profile = '/profile';
   static const String serviceDetail = '/service-detail';
+  static const String documentCategories = '/document-categories';
 }
