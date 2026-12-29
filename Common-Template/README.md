@@ -25,6 +25,7 @@ Common-Template/
 │   │   │   ├── app_typography.dart
 │   │   │   └── constants.dart
 │   │   ├── models/                 # Immutable domain models
+│   │   │   ├── document_entry.dart
 │   │   │   ├── file_item.dart
 │   │   │   └── models.dart
 │   │   ├── providers/              # State management (ChangeNotifier)
@@ -43,8 +44,11 @@ Common-Template/
 │   │   │   ├── storage_service.dart
 │   │   │   └── services.dart
 │   │   └── widgets/                # Reusable rounded card, badge, icon & layout components
+│   │       ├── category_tile.dart
+│   │       ├── document_list_tile.dart
 │   │       ├── empty_state_view.dart
 │   │       ├── icon_tile.dart
+│   │       ├── quick_action_button.dart
 │   │       ├── responsive_container.dart
 │   │       ├── section_header.dart
 │   │       ├── service_card.dart
@@ -69,11 +73,18 @@ Common-Template/
 
 | Tab | Full Title | Route | Screen | Highlights |
 | :--- | :--- | :--- | :--- | :--- |
-| Home | `Filevia` | `/` | `HomeScreen` | Hero banner, responsive service cards wired to tabs, design foundations |
+| Home | `Filevia` | `/` | `HomeScreen` | Welcome banner, live search bar, quick actions, service categories, popular & recently viewed documents |
 | Explore | `Explore` | `/explore` | `ExploreScreen` | Live search + category filter chips across document categories |
 | Saved | `Saved Documents` | `/saved` | `SavedDocumentsScreen` | `FileItem` list with filter chips and bookmark toggling |
 | History | `History` | `/history` | `HistoryScreen` | Chronological activity ledger with action filters |
 | Profile | `Profile` | `/profile` | `ProfileScreen` | Offline-first local profile, Light/System/Dark theme selector, quick links |
+
+### Home Dashboard (`lib/screens/home_screen.dart`)
+- **Welcome Banner & Search Bar**: Navy hero card with a live search bar that navigates directly to **Explore** with the submitted query pre-filled via `NavigationProvider.openExplore(...)`.
+- **Quick Actions**: Responsive 2×2 / 4×1 shortcut grid (`QuickActionButton`) jumping to Explore, Saved Documents, History, and Profile.
+- **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
+- **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
+- **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
 
 ## UI Design System
 

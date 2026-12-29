@@ -1,5 +1,8 @@
+export 'category_tile.dart';
+export 'document_list_tile.dart';
 export 'empty_state_view.dart';
 export 'icon_tile.dart';
+export 'quick_action_button.dart';
 export 'responsive_container.dart';
 export 'section_header.dart';
 export 'service_card.dart';

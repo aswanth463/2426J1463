@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/constants.dart';
+import '../providers/providers.dart';
 import '../widgets/widgets.dart';
 
 /// Directory screen for discovering Filevia document categories and services.
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key});
+  const ExploreScreen({super.key, this.navigationProvider});
+
+  final NavigationProvider? navigationProvider;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -14,8 +17,17 @@ class ExploreScreen extends StatefulWidget {
 class _ExploreScreenState extends State<ExploreScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = 'All';
+  int _lastAppliedRevision = 0;
 
-  static const _categories = ['All', 'Identity', 'Certificates', 'Property', 'Tax'];
+  static const _categories = [
+    'All',
+    'Identity',
+    'Certificates',
+    'Property',
+    'Tax',
+    'Education',
+    'Transport',
+  ];
 
   static const _services = [
     (
@@ -51,25 +63,67 @@ class _ExploreScreenState extends State<ExploreScreen> {
       badge: 'Tax',
     ),
     (
-      category: 'Certificates',
+      category: 'Education',
       icon: Icons.school_outlined,
       title: 'Education Records',
       description: 'Manage transcripts, diplomas, and professional licenses.',
       tone: AppTone.warning,
-      badge: 'Certificates',
+      badge: 'Education',
     ),
     (
-      category: 'Identity',
+      category: 'Transport',
       icon: Icons.directions_car_outlined,
       title: 'Vehicle & Licensing',
       description: 'Track driver licenses, registrations, and insurance PDFs.',
       tone: AppTone.info,
-      badge: 'Identity',
+      badge: 'Transport',
     ),
   ];
 
   @override
+  void initState() {
+    super.initState();
+    widget.navigationProvider?.addListener(_syncFromNavigation);
+    _syncFromNavigation();
+  }
+
+  @override
+  void didUpdateWidget(covariant ExploreScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.navigationProvider != widget.navigationProvider) {
+      oldWidget.navigationProvider?.removeListener(_syncFromNavigation);
+      widget.navigationProvider?.addListener(_syncFromNavigation);
+      _syncFromNavigation();
+    }
+  }
+
+  void _syncFromNavigation() {
+    final nav = widget.navigationProvider;
+    if (nav == null || nav.exploreFilterRevision == _lastAppliedRevision) {
+      return;
+    }
+    _lastAppliedRevision = nav.exploreFilterRevision;
+
+    final query = nav.pendingExploreQuery;
+    final category = nav.pendingExploreCategory;
+    nav.clearPendingExploreFilter();
+
+    if (!mounted) return;
+    setState(() {
+      if (query != null) {
+        _searchController.text = query;
+      }
+      if (category != null && _categories.contains(category)) {
+        _selectedCategory = category;
+      } else if (query != null && query.isNotEmpty) {
+        _selectedCategory = 'All';
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    widget.navigationProvider?.removeListener(_syncFromNavigation);
     _searchController.dispose();
     super.dispose();
   }

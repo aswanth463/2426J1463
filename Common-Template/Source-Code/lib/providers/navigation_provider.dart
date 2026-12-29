@@ -50,16 +50,26 @@ enum AppDestination {
   final IconData selectedIcon;
 }
 
-/// Manages the active top-level navigation destination for Filevia.
+/// Manages the active top-level navigation destination and optional Explore
+/// search/category handoff from the Home dashboard.
 class NavigationProvider extends ChangeNotifier {
   NavigationProvider({AppDestination initialDestination = AppDestination.home})
       : _currentIndex = initialDestination.index;
 
   int _currentIndex;
+  String? _pendingExploreQuery;
+  String? _pendingExploreCategory;
+  int _exploreFilterRevision = 0;
 
   int get currentIndex => _currentIndex;
 
   AppDestination get currentDestination => AppDestination.values[_currentIndex];
+
+  String? get pendingExploreQuery => _pendingExploreQuery;
+
+  String? get pendingExploreCategory => _pendingExploreCategory;
+
+  int get exploreFilterRevision => _exploreFilterRevision;
 
   void selectIndex(int index) {
     if (index < 0 || index >= AppDestination.values.length) return;
@@ -70,5 +80,20 @@ class NavigationProvider extends ChangeNotifier {
 
   void selectDestination(AppDestination destination) {
     selectIndex(destination.index);
+  }
+
+  /// Switches to Explore and passes an optional search query and/or category.
+  void openExplore({String? query, String? category}) {
+    _pendingExploreQuery = query?.trim();
+    _pendingExploreCategory = category;
+    _exploreFilterRevision++;
+    _currentIndex = AppDestination.explore.index;
+    notifyListeners();
+  }
+
+  /// Clears any pending Explore handoff once consumed by `ExploreScreen`.
+  void clearPendingExploreFilter() {
+    _pendingExploreQuery = null;
+    _pendingExploreCategory = null;
   }
 }

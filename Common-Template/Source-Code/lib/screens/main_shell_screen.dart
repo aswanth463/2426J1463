@@ -78,7 +78,7 @@ class MainShellScreen extends StatelessWidget {
                 themeProvider: themeProvider,
                 navigationProvider: navigationProvider,
               ),
-              const ExploreScreen(),
+              ExploreScreen(navigationProvider: navigationProvider),
               const SavedDocumentsScreen(),
               const HistoryScreen(),
               ProfileScreen(

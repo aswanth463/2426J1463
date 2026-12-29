@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/constants.dart';
+import '../models/models.dart';
 import '../providers/providers.dart';
 import '../widgets/widgets.dart';
 
-/// Home dashboard tab showcasing Filevia's responsive government-services UI.
-class HomeScreen extends StatelessWidget {
+/// Filevia Home Dashboard with welcome banner, search bar, quick actions,
+/// government service categories, popular documents, and recently viewed items.
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.themeProvider,
@@ -16,8 +18,157 @@ class HomeScreen extends StatelessWidget {
   final NavigationProvider navigationProvider;
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  static const List<ServiceCategoryItem> _categories = [
+    ServiceCategoryItem(
+      id: 'cat-identity',
+      title: 'Identity',
+      subtitle: 'IDs & passports',
+      icon: Icons.badge_outlined,
+      tone: AppTone.primary,
+      documentCount: 8,
+      filterKey: 'Identity',
+    ),
+    ServiceCategoryItem(
+      id: 'cat-certificates',
+      title: 'Certificates',
+      subtitle: 'Birth & residency',
+      icon: Icons.workspace_premium_outlined,
+      tone: AppTone.info,
+      documentCount: 12,
+      filterKey: 'Certificates',
+    ),
+    ServiceCategoryItem(
+      id: 'cat-property',
+      title: 'Property',
+      subtitle: 'Deeds & surveys',
+      icon: Icons.home_work_outlined,
+      tone: AppTone.secondary,
+      documentCount: 6,
+      filterKey: 'Property',
+    ),
+    ServiceCategoryItem(
+      id: 'cat-tax',
+      title: 'Tax & Filings',
+      subtitle: 'Returns & receipts',
+      icon: Icons.receipt_long_outlined,
+      tone: AppTone.success,
+      documentCount: 9,
+      filterKey: 'Tax',
+    ),
+    ServiceCategoryItem(
+      id: 'cat-education',
+      title: 'Education',
+      subtitle: 'Degrees & licenses',
+      icon: Icons.school_outlined,
+      tone: AppTone.warning,
+      documentCount: 5,
+      filterKey: 'Education',
+    ),
+    ServiceCategoryItem(
+      id: 'cat-transport',
+      title: 'Transport',
+      subtitle: 'Vehicles & permits',
+      icon: Icons.directions_car_outlined,
+      tone: AppTone.error,
+      documentCount: 4,
+      filterKey: 'Transport',
+    ),
+  ];
+
+  static const List<PopularDocumentItem> _popularDocuments = [
+    PopularDocumentItem(
+      id: 'pop-1',
+      title: 'Passport Renewal Guide',
+      department: 'Civil Identity Office',
+      category: 'Identity',
+      icon: Icons.menu_book_outlined,
+      tone: AppTone.primary,
+      statusLabel: 'Popular',
+      statusTone: AppTone.info,
+    ),
+    PopularDocumentItem(
+      id: 'pop-2',
+      title: 'Income Tax Return Checklist',
+      department: 'Revenue & Taxation',
+      category: 'Tax',
+      icon: Icons.fact_check_outlined,
+      tone: AppTone.success,
+      statusLabel: 'Updated',
+      statusTone: AppTone.success,
+    ),
+    PopularDocumentItem(
+      id: 'pop-3',
+      title: 'Birth Certificate Request',
+      department: 'Vital Records Registry',
+      category: 'Certificates',
+      icon: Icons.assignment_outlined,
+      tone: AppTone.info,
+      statusLabel: 'Essential',
+      statusTone: AppTone.warning,
+    ),
+    PopularDocumentItem(
+      id: 'pop-4',
+      title: 'Property Deed Summary',
+      department: 'Land Registration Dept.',
+      category: 'Property',
+      icon: Icons.gavel_outlined,
+      tone: AppTone.secondary,
+      statusLabel: 'Popular',
+      statusTone: AppTone.info,
+    ),
+  ];
+
+  static const List<RecentDocumentItem> _recentDocuments = [
+    RecentDocumentItem(
+      id: 'rec-1',
+      title: 'Residency Certificate.pdf',
+      category: 'Certificates',
+      viewedAtLabel: 'Today, 10:42 AM',
+      sizeLabel: '428 KB',
+      icon: Icons.description_outlined,
+      tone: AppTone.primary,
+    ),
+    RecentDocumentItem(
+      id: 'rec-2',
+      title: 'Annual Tax Receipt 2026.pdf',
+      category: 'Tax',
+      viewedAtLabel: 'Yesterday, 4:15 PM',
+      sizeLabel: '312 KB',
+      icon: Icons.receipt_outlined,
+      tone: AppTone.success,
+    ),
+    RecentDocumentItem(
+      id: 'rec-3',
+      title: 'Property Survey Scan.png',
+      category: 'Property',
+      viewedAtLabel: 'Dec 22, 2026',
+      sizeLabel: '1.8 MB',
+      icon: Icons.image_outlined,
+      tone: AppTone.info,
+    ),
+  ];
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _submitSearch([String? raw]) {
+    final query = (raw ?? _searchController.text).trim();
+    widget.navigationProvider.openExplore(query: query);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final nav = widget.navigationProvider;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -26,35 +177,82 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _HeroBanner(
+              _WelcomeBanner(
                 isDark: isDark,
-                onBrowseRecords: () =>
-                    navigationProvider.selectDestination(AppDestination.explore),
-                onOpenSaved: () =>
-                    navigationProvider.selectDestination(AppDestination.saved),
+                searchController: _searchController,
+                onSubmitted: _submitSearch,
+                onClear: () {
+                  _searchController.clear();
+                  setState(() {});
+                },
               ),
               const SizedBox(height: AppConstants.spacingXl),
+              const SectionHeader(
+                title: 'Quick Actions',
+                subtitle: 'Jump directly to key Filevia tools and sections.',
+              ),
+              const SizedBox(height: AppConstants.spacingMd),
+              _QuickActionsGrid(navigationProvider: nav),
+              const SizedBox(height: AppConstants.spacingXl),
               SectionHeader(
-                title: 'Core Services',
-                subtitle:
-                    'Select any service card to jump straight to that section.',
+                title: 'Government Service Categories',
+                subtitle: 'Browse official records organized by department.',
                 trailing: TextButton.icon(
-                  onPressed: () => navigationProvider
-                      .selectDestination(AppDestination.explore),
+                  onPressed: () => nav.openExplore(category: 'All', query: ''),
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                  label: const Text('Explore all'),
+                  label: const Text('See all'),
                 ),
               ),
               const SizedBox(height: AppConstants.spacingMd),
-              _ServiceGrid(navigationProvider: navigationProvider),
+              _CategoriesGrid(
+                categories: _categories,
+                onSelectCategory: (category) =>
+                    nav.openExplore(category: category.filterKey, query: ''),
+              ),
               const SizedBox(height: AppConstants.spacingXl),
-              const SectionHeader(
-                title: 'Design Foundations',
-                subtitle:
-                    'Color palette, typography hierarchy, inputs, and actions.',
+              SectionHeader(
+                title: 'Popular Documents',
+                subtitle: 'Frequently accessed checklists and forms.',
+                trailing: TextButton.icon(
+                  onPressed: () => nav.openExplore(category: 'All', query: ''),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                  label: const Text('Explore'),
+                ),
               ),
               const SizedBox(height: AppConstants.spacingMd),
-              const _FoundationsSection(),
+              _PopularDocumentsGrid(
+                documents: _popularDocuments,
+                onOpenDocument: (doc) =>
+                    nav.openExplore(category: doc.category, query: ''),
+              ),
+              const SizedBox(height: AppConstants.spacingXl),
+              SectionHeader(
+                title: 'Recently Viewed',
+                subtitle: 'Pick up where you left off in your offline vault.',
+                trailing: TextButton.icon(
+                  onPressed: () => nav.selectDestination(AppDestination.history),
+                  icon: const Icon(Icons.history_rounded, size: 18),
+                  label: const Text('History'),
+                ),
+              ),
+              const SizedBox(height: AppConstants.spacingMd),
+              Column(
+                children: [
+                  for (var i = 0; i < _recentDocuments.length; i++) ...[
+                    if (i > 0) const SizedBox(height: AppConstants.spacingSm),
+                    DocumentListTile(
+                      icon: _recentDocuments[i].icon,
+                      tone: _recentDocuments[i].tone,
+                      title: _recentDocuments[i].title,
+                      subtitle: _recentDocuments[i].category,
+                      badgeLabel: _recentDocuments[i].sizeLabel,
+                      badgeTone: AppTone.secondary,
+                      trailingMeta: _recentDocuments[i].viewedAtLabel,
+                      onTap: () => nav.selectDestination(AppDestination.saved),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ),
@@ -63,16 +261,18 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _HeroBanner extends StatelessWidget {
-  const _HeroBanner({
+class _WelcomeBanner extends StatelessWidget {
+  const _WelcomeBanner({
     required this.isDark,
-    required this.onBrowseRecords,
-    required this.onOpenSaved,
+    required this.searchController,
+    required this.onSubmitted,
+    required this.onClear,
   });
 
   final bool isDark;
-  final VoidCallback onBrowseRecords;
-  final VoidCallback onOpenSaved;
+  final TextEditingController searchController;
+  final ValueChanged<String> onSubmitted;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -107,21 +307,24 @@ class _HeroBanner extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(
-                  Icons.shield_outlined,
+                  Icons.account_balance_outlined,
                   size: 14,
                   color: Colors.white,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'Design System v${AppConstants.appVersion}',
-                  style: textTheme.labelMedium?.copyWith(color: Colors.white),
+                Flexible(
+                  child: Text(
+                    'Citizen Document Portal',
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelMedium?.copyWith(color: Colors.white),
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: AppConstants.spacingMd),
           Text(
-            AppConstants.appTagline,
+            'Welcome to ${AppConstants.appName}',
             style: (isCompact ? textTheme.headlineSmall : textTheme.displaySmall)
                 ?.copyWith(color: Colors.white),
           ),
@@ -129,38 +332,84 @@ class _HeroBanner extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: Text(
-              'A clean, accessible navy-and-white visual language built for trustworthy public-service workflows across mobile, tablet, and web.',
+              'Search government service categories, review popular document checklists, and reach your saved records offline.',
               style: textTheme.bodyLarge?.copyWith(
-                color: Colors.white.withValues(alpha: 0.86),
+                color: Colors.white.withValues(alpha: 0.88),
               ),
             ),
           ),
           const SizedBox(height: AppConstants.spacingLg),
-          Wrap(
-            spacing: AppConstants.spacingSm,
-            runSpacing: AppConstants.spacingSm,
-            children: [
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: AppColors.navy,
-                ),
-                onPressed: onBrowseRecords,
-                icon: const Icon(Icons.explore_outlined, size: 18),
-                label: const Text('Browse Records'),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.5),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: searchController,
+            builder: (context, value, _) {
+              return ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: TextField(
+                  controller: searchController,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: onSubmitted,
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: AppColors.lightTextPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: Colors.white,
+                    hintText: 'Search passports, tax receipts, certificates...',
+                    hintStyle: textTheme.bodyMedium?.copyWith(
+                      color: AppColors.lightTextMuted,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: AppColors.navy,
+                    ),
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (value.text.isNotEmpty)
+                          IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: AppColors.lightTextSecondary,
+                            ),
+                            onPressed: onClear,
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: IconButton(
+                            tooltip: 'Search services',
+                            style: IconButton.styleFrom(
+                              backgroundColor: AppColors.navy,
+                              foregroundColor: Colors.white,
+                            ),
+                            icon: const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 18,
+                            ),
+                            onPressed: () => onSubmitted(searchController.text),
+                          ),
+                        ),
+                      ],
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+                      borderSide: const BorderSide(
+                        color: AppColors.accentGold,
+                        width: 2,
+                      ),
+                    ),
                   ),
                 ),
-                onPressed: onOpenSaved,
-                icon: const Icon(Icons.bookmark_outline_rounded, size: 18),
-                label: const Text('Saved Documents'),
-              ),
-            ],
+              );
+            },
           ),
         ],
       ),
@@ -168,309 +417,166 @@ class _HeroBanner extends StatelessWidget {
   }
 }
 
-class _ServiceGrid extends StatelessWidget {
-  const _ServiceGrid({required this.navigationProvider});
+class _QuickActionsGrid extends StatelessWidget {
+  const _QuickActionsGrid({required this.navigationProvider});
 
   final NavigationProvider navigationProvider;
 
-  static const _items = [
-    (
-      icon: Icons.description_outlined,
-      title: 'Document Vault',
-      description: 'Organize official certificates, PDFs, and forms in one place.',
-      tone: AppTone.primary,
-      badge: 'Verified',
-      badgeTone: AppTone.success,
-      badgeIcon: Icons.check_circle_outline_rounded,
-      destination: AppDestination.saved,
-    ),
-    (
-      icon: Icons.badge_outlined,
-      title: 'Identity Records',
-      description: 'Keep citizen IDs and supporting proofs neatly categorized.',
-      tone: AppTone.info,
-      badge: 'Active',
-      badgeTone: AppTone.info,
-      badgeIcon: Icons.info_outline_rounded,
-      destination: AppDestination.explore,
-    ),
-    (
-      icon: Icons.fact_check_outlined,
-      title: 'Pending Reviews',
-      description: 'Track submissions awaiting validation or renewal reminders.',
-      tone: AppTone.warning,
-      badge: 'Pending',
-      badgeTone: AppTone.warning,
-      badgeIcon: Icons.schedule_rounded,
-      destination: AppDestination.history,
-    ),
-    (
-      icon: Icons.lock_outline_rounded,
-      title: 'Offline Archive',
-      description: 'Access saved documents reliably without an internet connection.',
-      tone: AppTone.secondary,
-      badge: 'Offline',
-      badgeTone: AppTone.secondary,
-      badgeIcon: Icons.cloud_off_outlined,
-      destination: AppDestination.saved,
-    ),
-    (
-      icon: Icons.history_edu_outlined,
-      title: 'Activity Ledger',
-      description: 'Review clear timestamps for every upload, edit, and export.',
-      tone: AppTone.success,
-      badge: 'Ready',
-      badgeTone: AppTone.success,
-      badgeIcon: Icons.verified_outlined,
-      destination: AppDestination.history,
-    ),
-    (
-      icon: Icons.manage_accounts_outlined,
-      title: 'Workspace Settings',
-      description: 'Adjust light or dark navy theme and review app preferences.',
-      tone: AppTone.error,
-      badge: 'Profile',
-      badgeTone: AppTone.error,
-      badgeIcon: Icons.tune_rounded,
-      destination: AppDestination.profile,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final actions = [
+      (
+        icon: Icons.explore_outlined,
+        label: 'Browse',
+        caption: 'All services',
+        tone: AppTone.primary,
+        onTap: () => navigationProvider.openExplore(category: 'All', query: ''),
+      ),
+      (
+        icon: Icons.bookmark_outline_rounded,
+        label: 'Saved Vault',
+        caption: 'Offline files',
+        tone: AppTone.info,
+        onTap: () =>
+            navigationProvider.selectDestination(AppDestination.saved),
+      ),
+      (
+        icon: Icons.history_rounded,
+        label: 'History',
+        caption: 'Recent logs',
+        tone: AppTone.success,
+        onTap: () =>
+            navigationProvider.selectDestination(AppDestination.history),
+      ),
+      (
+        icon: Icons.tune_rounded,
+        label: 'Preferences',
+        caption: 'Theme & info',
+        tone: AppTone.warning,
+        onTap: () =>
+            navigationProvider.selectDestination(AppDestination.profile),
+      ),
+    ];
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = AppBreakpoints.gridColumns(constraints.maxWidth);
-        final rows = <Widget>[];
-
-        for (var i = 0; i < _items.length; i += columns) {
-          final slice = _items.sublist(
-            i,
-            (i + columns).clamp(0, _items.length),
-          );
-          rows.add(
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var col = 0; col < columns; col++) ...[
-                    if (col > 0) const SizedBox(width: AppConstants.spacingMd),
-                    Expanded(
-                      child: col < slice.length
-                          ? ServiceCard(
-                              icon: slice[col].icon,
-                              title: slice[col].title,
-                              description: slice[col].description,
-                              tone: slice[col].tone,
-                              badgeLabel: slice[col].badge,
-                              badgeTone: slice[col].badgeTone,
-                              badgeIcon: slice[col].badgeIcon,
-                              onTap: () => navigationProvider
-                                  .selectDestination(slice[col].destination),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ],
+        final columns = constraints.maxWidth >= AppBreakpoints.mediumMin ? 4 : 2;
+        return _buildRows(
+          columns: columns,
+          spacing: AppConstants.spacingSm,
+          children: [
+            for (final action in actions)
+              QuickActionButton(
+                icon: action.icon,
+                label: action.label,
+                caption: action.caption,
+                tone: action.tone,
+                onTap: action.onTap,
               ),
-            ),
-          );
-          if (i + columns < _items.length) {
-            rows.add(const SizedBox(height: AppConstants.spacingMd));
-          }
-        }
-
-        return Column(children: rows);
-      },
-    );
-  }
-}
-
-class _FoundationsSection extends StatelessWidget {
-  const _FoundationsSection();
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final twoColumn = constraints.maxWidth >= AppBreakpoints.expandedMin;
-        const paletteCard = _PaletteCard();
-        const componentsCard = _ComponentsCard();
-
-        if (!twoColumn) {
-          return const Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              paletteCard,
-              SizedBox(height: AppConstants.spacingMd),
-              componentsCard,
-            ],
-          );
-        }
-
-        return const IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: paletteCard),
-              SizedBox(width: AppConstants.spacingMd),
-              Expanded(child: componentsCard),
-            ],
-          ),
+          ],
         );
       },
     );
   }
 }
 
-class _PaletteCard extends StatelessWidget {
-  const _PaletteCard();
+class _CategoriesGrid extends StatelessWidget {
+  const _CategoriesGrid({
+    required this.categories,
+    required this.onSelectCategory,
+  });
+
+  final List<ServiceCategoryItem> categories;
+  final ValueChanged<ServiceCategoryItem> onSelectCategory;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final swatches = [
-      ('Navy Primary', theme.colorScheme.primary),
-      ('Civic Slate', theme.colorScheme.secondary),
-      ('Seal Gold', theme.colorScheme.tertiary),
-      ('Success', isDark ? AppColors.successDark : AppColors.success),
-      ('Warning', isDark ? AppColors.warningDark : AppColors.warning),
-      ('Error', isDark ? AppColors.errorDark : AppColors.error),
-    ];
-
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Color Palette', style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppConstants.spacingXs),
-          Text(
-            'High-contrast civic tokens with dedicated light and dark values.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: AppConstants.spacingMd),
-          Wrap(
-            spacing: AppConstants.spacingSm,
-            runSpacing: AppConstants.spacingSm,
-            children: [
-              for (final swatch in swatches)
-                Container(
-                  padding: const EdgeInsets.all(AppConstants.spacingSm),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-                    border: Border.all(color: theme.colorScheme.outline),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: swatch.$2,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      const SizedBox(width: AppConstants.spacingSm),
-                      Text(swatch.$1, style: theme.textTheme.labelMedium),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppConstants.spacingLg),
-          Text('Typography Scale', style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppConstants.spacingSm),
-          Text('Heading Large — 26px Bold', style: theme.textTheme.headlineMedium),
-          const SizedBox(height: AppConstants.spacingXs),
-          Text('Section Title — 18px SemiBold', style: theme.textTheme.titleLarge),
-          const SizedBox(height: AppConstants.spacingXs),
-          Text(
-            'Body text — 14px Regular with 1.5 line height for comfortable reading.',
-            style: theme.textTheme.bodyMedium,
-          ),
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= AppBreakpoints.mediumMin ? 3 : 2;
+        return _buildRows(
+          columns: columns,
+          spacing: AppConstants.spacingMd,
+          children: [
+            for (final category in categories)
+              CategoryTile(
+                icon: category.icon,
+                title: category.title,
+                subtitle: category.subtitle,
+                countLabel: '${category.documentCount} guides',
+                tone: category.tone,
+                onTap: () => onSelectCategory(category),
+              ),
+          ],
+        );
+      },
     );
   }
 }
 
-class _ComponentsCard extends StatelessWidget {
-  const _ComponentsCard();
+class _PopularDocumentsGrid extends StatelessWidget {
+  const _PopularDocumentsGrid({
+    required this.documents,
+    required this.onOpenDocument,
+  });
+
+  final List<PopularDocumentItem> documents;
+  final ValueChanged<PopularDocumentItem> onOpenDocument;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Inputs & Actions', style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppConstants.spacingXs),
-          Text(
-            'Consistent rounded fields, buttons, and semantic status pills.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: AppConstants.spacingMd),
-          const TextField(
-            decoration: InputDecoration(
-              labelText: 'Search records',
-              hintText: 'Reference number or document title',
-              prefixIcon: Icon(Icons.search_rounded),
-            ),
-          ),
-          const SizedBox(height: AppConstants.spacingMd),
-          Wrap(
-            spacing: AppConstants.spacingSm,
-            runSpacing: AppConstants.spacingSm,
-            children: [
-              FilledButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.check_rounded, size: 18),
-                label: const Text('Primary Action'),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns =
+            constraints.maxWidth >= AppBreakpoints.expandedMin ? 2 : 1;
+        return _buildRows(
+          columns: columns,
+          spacing: AppConstants.spacingMd,
+          children: [
+            for (final doc in documents)
+              DocumentListTile(
+                icon: doc.icon,
+                tone: doc.tone,
+                title: doc.title,
+                subtitle: doc.department,
+                badgeLabel: doc.statusLabel,
+                badgeTone: doc.statusTone,
+                trailingMeta: doc.category,
+                onTap: () => onOpenDocument(doc),
               ),
-              OutlinedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.tune_rounded, size: 18),
-                label: const Text('Secondary'),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppConstants.spacingLg),
-          Text('Status Badges', style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppConstants.spacingSm),
-          const Wrap(
-            spacing: AppConstants.spacingSm,
-            runSpacing: AppConstants.spacingSm,
-            children: [
-              StatusBadge(
-                label: 'Verified',
-                tone: AppTone.success,
-                icon: Icons.check_circle_outline_rounded,
-              ),
-              StatusBadge(
-                label: 'Pending',
-                tone: AppTone.warning,
-                icon: Icons.schedule_rounded,
-              ),
-              StatusBadge(
-                label: 'Action Required',
-                tone: AppTone.error,
-                icon: Icons.error_outline_rounded,
-              ),
-              StatusBadge(
-                label: 'Informational',
-                tone: AppTone.info,
-                icon: Icons.info_outline_rounded,
-              ),
-            ],
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
+}
+
+Widget _buildRows({
+  required int columns,
+  required double spacing,
+  required List<Widget> children,
+}) {
+  final rows = <Widget>[];
+  for (var i = 0; i < children.length; i += columns) {
+    final slice = children.sublist(i, (i + columns).clamp(0, children.length));
+    rows.add(
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var col = 0; col < columns; col++) ...[
+              if (col > 0) SizedBox(width: spacing),
+              Expanded(
+                child: col < slice.length ? slice[col] : const SizedBox.shrink(),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (i + columns < children.length) {
+      rows.add(SizedBox(height: spacing));
+    }
+  }
+  return Column(children: rows);
 }
