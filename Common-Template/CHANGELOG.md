@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c088f2d] - 2026-12-29 14:14:25 IST
+
+- **Progression**: `453ef4f` --> `2919dff` --> `c088f2d`
+- **Old Commit Hash**: `453ef4f`
+- **New Commit Hash**: `c088f2d`
+- **Timestamp (IST)**: `2026-12-29 14:14:25 IST`
+- **Commit Message**: `feat(nav): add 5-tab bottom navigation and core screens`
+
+### Progression Summary
+Added `AppDestination` and `NavigationProvider` (`ChangeNotifier`) plus named routes (`/`, `/explore`, `/saved`, `/history`, `/profile`) wired in `FileviaApp`.
+Created `MainShellScreen` with a shared navy `AppBar`, `IndexedStack` preserving per-tab state, and a bordered Material 3 bottom `NavigationBar` for Home, Explore, Saved Documents, History, and Profile.
+Built `ExploreScreen` (live search + category chips), `SavedDocumentsScreen` (`FileItem` list + bookmark toggle), `HistoryScreen` (chronological ledger + filters), and `ProfileScreen` (local profile, Light/System/Dark theme selector, quick links), and wired Home actions/cards to navigate across tabs.
+Fixed narrow-viewport AppBar title overflow (`Flexible` + ellipsis) and compact theme selector spacing, updated `README.md`, and verified `flutter analyze` (0 issues) and `flutter test` (6/6 passed).
+
+### Keylogger Report
+The newest rotated log in `setup/keylogger/Windows/logs/` is `2026-12-29__14-00-50.log` (16 bytes, 0 window transitions recorded yet).
+Earlier rotated logs (`2026-12-29__12-01-32.log` and `2026-12-29__13-02-47.log`) remain local and unstaged in this commit.
+Because the newest file holds only minimal confirmation input, it does not contain detailed keystroke traces matching the 14 navigation files changed here.
+All active and rotated session log files remain untouched in the working tree.
+
+---
+
 ## [453ef4f] - 2026-12-29 13:03:24 IST
 
 - **Progression**: `ff3fe85` --> `7b94415` --> `453ef4f`
