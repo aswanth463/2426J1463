@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [40db5e4] - 2026-12-29 15:27:32 IST
+
+- **Progression**: `4d329ec` --> `4a474ce` --> `40db5e4`
+- **Old Commit Hash**: `4d329ec`
+- **New Commit Hash**: `40db5e4`
+- **Timestamp (IST)**: `2026-12-29 15:27:32 IST`
+- **Commit Message**: `feat(saved): implement locally persisted bookmarks and folder organization`
+
+### Progression Summary
+Added `SavedEntryType` / `SavedEntry` (`lib/models/saved_entry.dart`), `SavedDocumentsStorageService` (`lib/services/saved_documents_storage_service.dart`, persisted under `filevia_saved_entries_v1`), and `SavedDocumentsProvider` (`lib/providers/saved_documents_provider.dart`) with 3 starter bookmarks seeded on first launch.
+Upgraded `SavedDocumentsScreen` with save custom document dialog, direct open-to-view navigation, folder organization (`Move to folder` + custom folders), remove with **Undo** snackbar, and type/folder filter chips.
+Wired `savedProvider` through `FileviaApp`, `MainShellScreen`, `HomeScreen`, `ExploreScreen`, `SearchScreen`, and `ProfileScreen`, adding live bookmark toggles to `GovernmentServiceDetailScreen`, `CategoryDocumentDetailScreen`, and `DocumentCategoriesScreen`.
+Updated `README.md` and `widget_test.dart`; verified `flutter analyze` (0 issues) and `flutter test` (23/23 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__15-00-53.log` (854 bytes, 5 window transitions).
+It reflects brief session switching and prompt confirmation rather than manual edits to the 18 Saved Documents files committed here.
+No secret or credential patterns are referenced in the committed changes.
+All active and rotated session log files remain local and unstaged in the working tree.
+
+---
+
 ## [4d329ec] - 2026-12-29 15:10:53 IST
 
 - **Progression**: `5fb3b1e` --> `ba7d271` --> `4d329ec`
