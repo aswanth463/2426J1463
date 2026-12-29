@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ba9901c] - 2026-12-29 19:00:14 IST
+
+- **Progression**: `2a978df` --> `aac5b41` --> `ba9901c`
+- **Old Commit Hash**: `2a978df`
+- **New Commit Hash**: `ba9901c`
+- **Timestamp (IST)**: `2026-12-29 19:00:14 IST`
+- **Commit Message**: `feat(profile): implement validated user profile, usage stats, and activity summary`
+
+### Progression Summary
+Added `UserProfile` (`lib/models/user_profile.dart`), `ProfileStorageService` (`lib/services/profile_storage_service.dart`, persisted under `filevia_user_profile_v1`), and `ProfileProvider` (`lib/providers/profile_provider.dart`) with name (2-60 chars) and email regex validation, role options, and reset support.
+Upgraded `ProfileScreen` with an initials avatar header, **Edit Profile** validated form dialog, **Reset** action, live **Application Usage Statistics** (Saved Items, Activity Events, Checklist Ready %, Folders), and **Saved Activity Summary** with type counts and recent entries.
+Wired `ProfileProvider` through `FileviaApp` and `MainShellScreen` so profile changes and live workspace stats update reactively across the app.
+Updated `README.md` and `widget_test.dart` (adding unit/widget tests and `ensureVisible` before tapping History in `ProfileScreen`); verified `flutter analyze` (0 issues) and `flutter test` (28/28 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__18-51-54.log` (322 bytes, 3 window transitions from 18:51 to 18:58 IST).
+It records brief VS Code (`PROMPT.md - app final`, `Antigravity Settings`) and lock-screen transitions rather than manual edits to the 11 profile module files.
+No secret or credential patterns matched in the scanned log snapshot.
+All active and rotated session log files remain local and unstaged in the working tree.
+
+---
+
 ## [2a978df] - 2026-12-29 15:52:55 IST
 
 - **Progression**: `b4ed05e` --> `d67e6ae` --> `2a978df`
