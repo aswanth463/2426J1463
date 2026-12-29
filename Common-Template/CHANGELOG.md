@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [290c4ed] - 2026-12-29 14:57:15 IST
+
+- **Progression**: `531f23b` --> `8320adc` --> `290c4ed`
+- **Old Commit Hash**: `531f23b`
+- **New Commit Hash**: `290c4ed`
+- **Timestamp (IST)**: `2026-12-29 14:57:15 IST`
+- **Commit Message**: `feat(naming): build Document Naming Helper with live preview and clipboard copy`
+
+### Progression Summary
+Added `NamingStyle`, `FileExtensionOption`, `DocumentNamingRequest`, and `GeneratedFileName` models (`lib/models/naming_request.dart`) along with `DocumentNamingService` (`lib/services/document_naming_service.dart`) to sanitize illegal characters, strip duplicate extensions, validate issue years, suggest folder paths, and format filenames in 4 styles (`Organized`, `snake_case`, `kebab-case`, `Compact`).
+Built `DocumentNamingHelperScreen` with live navy preview card, character-length safety badge, document/person/type/year/purpose inputs with preset chips, copy-filename and copy-full-path buttons, and an all-format comparison list.
+Wired named route `/naming-helper`, added a featured **Document Naming Helper** card on `HomeScreen`, and added a quick link in `ProfileScreen`.
+Updated `README.md` and `widget_test.dart` (including mocked `Clipboard.setData` payload verification); verified `flutter analyze` (0 issues) and `flutter test` (16/16 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__14-00-50.log` (1,476 bytes, 8 window transitions).
+It grew by 16 bytes since the previous commit, reflecting only brief confirmation input rather than manual edits to the 12 Naming Helper files.
+No secret or credential patterns are referenced in the committed changes.
+All active and rotated session log files remain local and unstaged in the working tree.
+
+---
+
 ## [531f23b] - 2026-12-29 14:52:36 IST
 
 - **Progression**: `8e2629a` --> `b27f86b` --> `531f23b`
