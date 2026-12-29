@@ -10,10 +10,12 @@ class FileviaApp extends StatefulWidget {
     super.key,
     this.themeProvider,
     this.navigationProvider,
+    this.searchProvider,
   });
 
   final ThemeProvider? themeProvider;
   final NavigationProvider? navigationProvider;
+  final SearchProvider? searchProvider;
 
   @override
   State<FileviaApp> createState() => _FileviaAppState();
@@ -22,8 +24,10 @@ class FileviaApp extends StatefulWidget {
 class _FileviaAppState extends State<FileviaApp> {
   late final ThemeProvider _themeProvider;
   late final NavigationProvider _navigationProvider;
+  late final SearchProvider _searchProvider;
   late final bool _ownsThemeProvider;
   late final bool _ownsNavigationProvider;
+  late final bool _ownsSearchProvider;
 
   @override
   void initState() {
@@ -32,6 +36,8 @@ class _FileviaAppState extends State<FileviaApp> {
     _themeProvider = widget.themeProvider ?? ThemeProvider();
     _ownsNavigationProvider = widget.navigationProvider == null;
     _navigationProvider = widget.navigationProvider ?? NavigationProvider();
+    _ownsSearchProvider = widget.searchProvider == null;
+    _searchProvider = widget.searchProvider ?? SearchProvider();
   }
 
   @override
@@ -42,6 +48,9 @@ class _FileviaAppState extends State<FileviaApp> {
     if (_ownsNavigationProvider) {
       _navigationProvider.dispose();
     }
+    if (_ownsSearchProvider) {
+      _searchProvider.dispose();
+    }
     super.dispose();
   }
 
@@ -50,6 +59,7 @@ class _FileviaAppState extends State<FileviaApp> {
     return MainShellScreen(
       themeProvider: _themeProvider,
       navigationProvider: _navigationProvider,
+      searchProvider: _searchProvider,
     );
   }
 
@@ -69,6 +79,7 @@ class _FileviaAppState extends State<FileviaApp> {
             AppRoutes.home: (_) => MainShellScreen(
                   themeProvider: _themeProvider,
                   navigationProvider: _navigationProvider,
+                  searchProvider: _searchProvider,
                 ),
             AppRoutes.explore: (_) => _buildShellFor(AppDestination.explore),
             AppRoutes.saved: (_) => _buildShellFor(AppDestination.saved),
@@ -76,6 +87,9 @@ class _FileviaAppState extends State<FileviaApp> {
             AppRoutes.profile: (_) => _buildShellFor(AppDestination.profile),
             AppRoutes.documentCategories: (_) =>
                 const DocumentCategoriesScreen(),
+            AppRoutes.search: (_) => SearchScreen(
+                  searchProvider: _searchProvider,
+                ),
           },
         );
       },

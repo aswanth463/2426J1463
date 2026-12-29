@@ -7,6 +7,7 @@ import 'history_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'saved_documents_screen.dart';
+import 'search_screen.dart';
 
 /// Top-level application shell hosting all five Filevia destinations with a
 /// Material 3 bottom navigation bar and preserved per-tab state.
@@ -15,10 +16,12 @@ class MainShellScreen extends StatelessWidget {
     super.key,
     required this.themeProvider,
     required this.navigationProvider,
+    required this.searchProvider,
   });
 
   final ThemeProvider themeProvider;
   final NavigationProvider navigationProvider;
+  final SearchProvider searchProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +64,19 @@ class MainShellScreen extends StatelessWidget {
             ),
             actions: [
               IconButton(
+                tooltip: 'Search documents',
+                icon: const Icon(Icons.search_rounded),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SearchScreen(
+                        searchProvider: searchProvider,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              IconButton(
                 tooltip:
                     isDark ? 'Switch to light theme' : 'Switch to dark theme',
                 icon: Icon(
@@ -68,7 +84,7 @@ class MainShellScreen extends StatelessWidget {
                 ),
                 onPressed: () => themeProvider.toggleBrightness(theme.brightness),
               ),
-              const SizedBox(width: AppConstants.spacingSm),
+              const SizedBox(width: AppConstants.spacingXs),
             ],
           ),
           body: IndexedStack(
@@ -77,6 +93,7 @@ class MainShellScreen extends StatelessWidget {
               HomeScreen(
                 themeProvider: themeProvider,
                 navigationProvider: navigationProvider,
+                searchProvider: searchProvider,
               ),
               ExploreScreen(navigationProvider: navigationProvider),
               const SavedDocumentsScreen(),

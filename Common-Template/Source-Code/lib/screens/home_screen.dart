@@ -7,6 +7,7 @@ import '../services/services.dart';
 import '../widgets/widgets.dart';
 import 'document_categories_screen.dart';
 import 'government_service_detail_screen.dart';
+import 'search_screen.dart';
 
 /// Filevia Home Dashboard with welcome banner, search bar, quick actions,
 /// government service categories, popular documents, and recently viewed items.
@@ -15,10 +16,12 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.themeProvider,
     required this.navigationProvider,
+    required this.searchProvider,
   });
 
   final ThemeProvider themeProvider;
   final NavigationProvider navigationProvider;
+  final SearchProvider searchProvider;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -165,7 +168,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _submitSearch([String? raw]) {
     final query = (raw ?? _searchController.text).trim();
-    widget.navigationProvider.openExplore(query: query);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SearchScreen(
+          searchProvider: widget.searchProvider,
+          initialQuery: query,
+        ),
+      ),
+    );
   }
 
   void _openPopularDocument(PopularDocumentItem doc) {

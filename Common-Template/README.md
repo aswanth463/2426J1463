@@ -29,9 +29,11 @@ Common-Template/
 │   │   │   ├── document_entry.dart
 │   │   │   ├── file_item.dart
 │   │   │   ├── government_service.dart
+│   │   │   ├── search_result.dart
 │   │   │   └── models.dart
 │   │   ├── providers/              # State management (ChangeNotifier)
 │   │   │   ├── navigation_provider.dart
+│   │   │   ├── search_provider.dart
 │   │   │   ├── theme_provider.dart
 │   │   │   └── providers.dart
 │   │   ├── screens/                # Shell & full-page feature screens
@@ -44,9 +46,11 @@ Common-Template/
 │   │   │   ├── main_shell_screen.dart
 │   │   │   ├── profile_screen.dart
 │   │   │   ├── saved_documents_screen.dart
+│   │   │   ├── search_screen.dart
 │   │   │   └── screens.dart
-│   │   ├── services/               # Service catalogs & storage contracts
+│   │   ├── services/               # Service catalogs, search engine & storage contracts
 │   │   │   ├── document_category_catalog.dart
+│   │   │   ├── document_search_service.dart
 │   │   │   ├── government_service_catalog.dart
 │   │   │   ├── storage_service.dart
 │   │   │   └── services.dart
@@ -92,6 +96,13 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### Document Search System (`/search`)
+Implemented via `SearchResultItem` (`lib/models/search_result.dart`), `DocumentSearchService` (`lib/services/document_search_service.dart`), `SearchProvider` (`lib/providers/search_provider.dart`), and `SearchScreen` (`lib/screens/search_screen.dart`).
+- Searches across all 20 categorized documents and 8 verified government portals by **name**, **category**, **subtitle**, and **keywords** (e.g. `UIDAI`, `marksheet`, `form 16`, `onorc`, `edistrict`).
+- Ranked relevance ordering (exact title → title prefix → title match → keyword match → category/subtitle).
+- Includes live **search suggestions**, session-scoped **recent searches** (with per-item remove & clear all), **clear button**, category filter chips, and a helpful **no-results screen** with quick recovery chips.
+- Accessible from the **AppBar search icon** on every tab, submitting the **Home** search bar, or named route `/search`.
 
 ### Document Categories Screen (`/document-categories`)
 `DocumentCategoriesScreen` organizes 20 documents across 5 structured collections (`DocumentCategoryCatalog`), each with category icons, descriptions, search + filter chips, and working detail navigation. Documents matching one of the 8 central portals open `GovernmentServiceDetailScreen` (with verified official links); all other entries open `CategoryDocumentDetailScreen` (with recommended format and checklist tips).

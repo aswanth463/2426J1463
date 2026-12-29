@@ -7,4 +7,5 @@ abstract final class AppRoutes {
   static const String profile = '/profile';
   static const String serviceDetail = '/service-detail';
   static const String documentCategories = '/document-categories';
+  static const String search = '/search';
 }

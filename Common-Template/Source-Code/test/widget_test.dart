@@ -7,6 +7,74 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('DocumentSearchService searches by name, category, and keywords', () {
+    // By name
+    expect(
+      DocumentSearchService.search(query: 'Aadhaar').first.title,
+      'Aadhaar',
+    );
+    // By keyword
+    final uidai = DocumentSearchService.search(query: 'uidai');
+    expect(uidai.first.title, 'Aadhaar');
+    final marksheet = DocumentSearchService.search(query: 'marksheet');
+    expect(marksheet.length, greaterThanOrEqualTo(2));
+    // By category filter
+    final financial = DocumentSearchService.search(category: 'Financial');
+    expect(financial.every((r) => r.category == 'Financial'), isTrue);
+    // No results
+    expect(DocumentSearchService.search(query: 'zzzznotadoc'), isEmpty);
+    // Suggestions
+    expect(DocumentSearchService.suggestionsFor('pass'), contains('Passport'));
+    expect(
+      DocumentSearchService.suggestionsFor(''),
+      isNotEmpty,
+    );
+  });
+
+  testWidgets('SearchScreen supports suggestions, recent searches, clear, and no-results',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final searchProvider = SearchProvider();
+    addTearDown(searchProvider.dispose);
+
+    await tester.pumpWidget(FileviaApp(searchProvider: searchProvider));
+    await tester.pumpAndSettle();
+
+    // Open SearchScreen from AppBar search icon
+    await tester.tap(find.byTooltip('Search documents'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search Documents'), findsOneWidget);
+    expect(find.text('Search Suggestions'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Search by keyword 'uidai' -> finds Aadhaar
+    await tester.enterText(find.byType(TextField), 'uidai');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('Search Results'), findsOneWidget);
+    expect(find.text('Aadhaar'), findsWidgets);
+    expect(searchProvider.recentSearches, contains('uidai'));
+
+    // Search with no matches -> shows no-results screen
+    await tester.enterText(find.byType(TextField), 'xyznonexistent');
+    await tester.pumpAndSettle();
+    expect(find.text('No results found'), findsOneWidget);
+    expect(find.text('Clear Search & Filters'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Clear button resets back to default view showing recent searches
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recent Searches'), findsOneWidget);
+    expect(find.text('uidai'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('DocumentCategoryCatalog organizes all 5 categories with valid links', () {
     final titles =
         DocumentCategoryCatalog.categories.map((c) => c.title).toList();
@@ -153,7 +221,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Home search and category tiles navigate to filtered Explore',
+  testWidgets('Home search submits to SearchScreen and category tiles filter Explore',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1024, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -161,9 +229,16 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final navProvider = NavigationProvider();
+    final searchProvider = SearchProvider();
     addTearDown(navProvider.dispose);
+    addTearDown(searchProvider.dispose);
 
-    await tester.pumpWidget(FileviaApp(navigationProvider: navProvider));
+    await tester.pumpWidget(
+      FileviaApp(
+        navigationProvider: navProvider,
+        searchProvider: searchProvider,
+      ),
+    );
     await tester.pumpAndSettle();
 
     // Tap Tax & PAN category tile on Home -> jumps to Explore filtered to Tax
@@ -173,7 +248,7 @@ void main() {
     expect(navProvider.currentDestination, AppDestination.explore);
     expect(find.text('PAN'), findsOneWidget);
 
-    // Go back Home and submit a search query for driving
+    // Go back Home and submit a search query for driving -> opens SearchScreen
     await tester.tap(
       find.descendant(of: find.byType(NavigationBar), matching: find.text('Home')),
     );
@@ -181,8 +256,8 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'driving');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
-    expect(navProvider.currentDestination, AppDestination.explore);
-    expect(find.text('Driving Licence'), findsOneWidget);
+    expect(find.text('Search Documents'), findsOneWidget);
+    expect(find.text('Driving Licence'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
