@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8ccc3dc] - 2026-12-29 15:01:12 IST
+
+- **Progression**: `290c4ed` --> `fd551e0` --> `8ccc3dc`
+- **Old Commit Hash**: `290c4ed`
+- **New Commit Hash**: `8ccc3dc`
+- **Timestamp (IST)**: `2026-12-29 15:01:12 IST`
+- **Commit Message**: `feat(guidance): add structured document guidance screens with verified labels`
+
+### Progression Summary
+Added `DocumentGuidance` (`lib/models/document_guidance.dart`) and `DocumentGuidanceService` (`lib/services/document_guidance_service.dart`) generating structured guidance for both the 8 verified government portal services and the 12 general category document guides without fabricating third-party URLs.
+Built reusable `DocumentGuidanceView` (`lib/widgets/document_guidance_view.dart`) displaying Document Purpose, Required Information, numbered Preparation Steps, copyable Naming Examples (using placeholder `"Arjun Kumar"` with a one-tap **Try in Naming Helper** action), Accepted Formats, and Official Application Links.
+Added an explicit label legend distinguishing `Verified Info` (official URLs and issuing authorities), `Example Only` (placeholder filenames), and `General Guidance` (preparation tips and format notes).
+Upgraded `GovernmentServiceDetailScreen` and `CategoryDocumentDetailScreen`, added `initialRequest` prefill support to `DocumentNamingHelperScreen`, updated `README.md` and `widget_test.dart`, and verified `flutter analyze` (0 issues) and `flutter test` (18/18 passed).
+
+### Keylogger Report
+The newest rotated log in `setup/keylogger/Windows/logs/` is `2026-12-29__15-00-53.log` (3 bytes, 0 window transitions recorded yet).
+Prior session activity resides in `2026-12-29__14-00-50.log`, `2026-12-29__13-02-47.log`, and `2026-12-29__12-01-32.log`, all kept local and unstaged.
+Because the newest file captured only the commit confirmation, no detailed keystroke traces matched the 11 guidance files committed here.
+No secret or credential patterns are referenced in the committed changes.
+
+---
+
 ## [290c4ed] - 2026-12-29 14:57:15 IST
 
 - **Progression**: `531f23b` --> `8320adc` --> `290c4ed`
