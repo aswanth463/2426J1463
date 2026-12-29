@@ -4,6 +4,7 @@ import '../constants/constants.dart';
 import '../providers/providers.dart';
 import '../widgets/widgets.dart';
 import 'document_categories_screen.dart';
+import 'document_naming_helper_screen.dart';
 
 /// Displays local profile details, appearance preferences, and quick links.
 class ProfileScreen extends StatelessWidget {
@@ -138,6 +139,27 @@ class ProfileScreen extends StatelessWidget {
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => navigationProvider
                           .selectDestination(AppDestination.history),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      leading: const IconTile(
+                        icon: Icons.drive_file_rename_outline_rounded,
+                        tone: AppTone.primary,
+                        size: 40,
+                        iconSize: AppConstants.iconSm,
+                      ),
+                      title: const Text('Document Naming Helper'),
+                      subtitle: const Text(
+                        'Generate clean, organized filenames',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const DocumentNamingHelperScreen(),
+                          ),
+                        );
+                      },
                     ),
                     const Divider(),
                     ListTile(

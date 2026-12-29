@@ -29,6 +29,7 @@ Common-Template/
 │   │   │   ├── document_entry.dart
 │   │   │   ├── file_item.dart
 │   │   │   ├── government_service.dart
+│   │   │   ├── naming_request.dart
 │   │   │   ├── search_result.dart
 │   │   │   └── models.dart
 │   │   ├── providers/              # State management (ChangeNotifier)
@@ -39,6 +40,7 @@ Common-Template/
 │   │   ├── screens/                # Shell & full-page feature screens
 │   │   │   ├── category_document_detail_screen.dart
 │   │   │   ├── document_categories_screen.dart
+│   │   │   ├── document_naming_helper_screen.dart
 │   │   │   ├── explore_screen.dart
 │   │   │   ├── government_service_detail_screen.dart
 │   │   │   ├── history_screen.dart
@@ -48,8 +50,9 @@ Common-Template/
 │   │   │   ├── saved_documents_screen.dart
 │   │   │   ├── search_screen.dart
 │   │   │   └── screens.dart
-│   │   ├── services/               # Service catalogs, search engine & storage contracts
+│   │   ├── services/               # Service catalogs, naming & search engines
 │   │   │   ├── document_category_catalog.dart
+│   │   │   ├── document_naming_service.dart
 │   │   │   ├── document_search_service.dart
 │   │   │   ├── government_service_catalog.dart
 │   │   │   ├── storage_service.dart
@@ -96,6 +99,13 @@ Common-Template/
 - **Government Service Categories**: Responsive 2-col / 3-col grid (`CategoryTile`) covering Identity, Certificates, Property, Tax & Filings, Education, and Transport; tapping any tile opens **Explore** filtered to that category.
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
+
+### Document Naming Helper (`/naming-helper`)
+Filevia's flagship tool (`DocumentNamingHelperScreen`, `DocumentNamingService`, `lib/models/naming_request.dart`) generates clean, filesystem-safe, meaningfully structured filenames from:
+- **Document Name** (with quick preset chips), **Person Name**, **Document Type** (`ID Proof`, `Address Proof`, `Certificate`, `Academic`, `Financial`, `Application`, `Receipt`, `Other`), **Issue Year** (validated 4-digit year), and **Purpose** (with quick preset chips).
+- Supports 4 naming conventions (`Organized`, `snake_case`, `kebab-case`, `Compact`) and 4 extensions (`.pdf`, `.jpg`, `.png`, `.docx`), automatically strips illegal characters and duplicate extensions, suggests an organized folder path (e.g., `Filevia/Identity/2026/`), and shows character-length safety.
+- Includes live preview card, one-tap **Copy Filename** / **Copy Full Path** clipboard buttons, and an **All Format Previews** comparison list.
+- Accessible from the featured **Document Naming Helper** card on **Home**, **Profile → Document Naming Helper**, or route `/naming-helper`.
 
 ### Document Search System (`/search`)
 Implemented via `SearchResultItem` (`lib/models/search_result.dart`), `DocumentSearchService` (`lib/services/document_search_service.dart`), `SearchProvider` (`lib/providers/search_provider.dart`), and `SearchScreen` (`lib/screens/search_screen.dart`).

@@ -1,12 +1,109 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:filevia/app.dart';
 import 'package:filevia/constants/constants.dart';
+import 'package:filevia/models/models.dart';
 import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('DocumentNamingService generates clean filenames across all 4 styles', () {
+    const req = DocumentNamingRequest(
+      documentName: 'Aadhaar: Card?.pdf',
+      personName: 'Arjun  Kumar',
+      documentType: 'ID Proof',
+      issueYear: '2026',
+      purpose: 'KYC / Bank',
+      style: NamingStyle.organized,
+      fileExtension: FileExtensionOption.pdf,
+    );
+
+    final organized = DocumentNamingService.generate(req);
+    expect(organized.fileName, '2026_Aadhaar_Card_Arjun_Kumar_ID_Proof_KYC_Bank.pdf');
+    expect(organized.folderPath, 'Filevia/Identity/2026/');
+    expect(organized.isLengthSafe, isTrue);
+
+    final snake = DocumentNamingService.generate(
+      req.copyWith(style: NamingStyle.snakeCase),
+    );
+    expect(snake.fileName, 'aadhaar_card_arjun_kumar_id_proof_2026_kyc_bank.pdf');
+
+    final kebab = DocumentNamingService.generate(
+      req.copyWith(style: NamingStyle.kebabCase, fileExtension: FileExtensionOption.jpg),
+    );
+    expect(kebab.fileName, 'aadhaar-card-arjun-kumar-id-proof-2026-kyc-bank.jpg');
+
+    final compact = DocumentNamingService.generate(
+      req.copyWith(style: NamingStyle.compact),
+    );
+    expect(compact.fileName, 'AadhaarCard_ArjunKumar_IDProof_2026_KYCBank.pdf');
+
+    // Year validation
+    expect(DocumentNamingService.validateYear('2026'), isNull);
+    expect(DocumentNamingService.validateYear('26'), isNotNull);
+    expect(DocumentNamingService.validateYear('1850'), isNotNull);
+  });
+
+  testWidgets('DocumentNamingHelperScreen updates live preview and copies cleanly',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const FileviaApp());
+    await tester.pumpAndSettle();
+
+    // Open from Home featured card
+    await tester.ensureVisible(find.text('Document Naming Helper'));
+    await tester.tap(find.text('Document Naming Helper'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Generated Filename Preview'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Fill example using toolbar button
+    await tester.tap(find.byTooltip('Fill example'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('2026_Aadhaar_Arjun_Kumar_ID_Proof_KYC.pdf'),
+      findsWidgets,
+    );
+    expect(tester.takeException(), isNull);
+
+    // Switch naming format to kebab-case
+    await tester.ensureVisible(find.text('kebab-case'));
+    await tester.tap(find.text('kebab-case'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('aadhaar-arjun-kumar-id-proof-2026-kyc.pdf'),
+      findsWidgets,
+    );
+    expect(tester.takeException(), isNull);
+
+    String? copiedText;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copiedText = (call.arguments as Map<dynamic, dynamic>)['text'] as String?;
+      }
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+
+    // Copy filename button copies payload and triggers snackbar confirmation
+    await tester.ensureVisible(find.text('Copy Filename'));
+    await tester.tap(find.text('Copy Filename'));
+    await tester.pumpAndSettle();
+    expect(copiedText, 'aadhaar-arjun-kumar-id-proof-2026-kyc.pdf');
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
   test('DocumentSearchService searches by name, category, and keywords', () {
     // By name
     expect(

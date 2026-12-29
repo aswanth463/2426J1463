@@ -6,6 +6,7 @@ import '../providers/providers.dart';
 import '../services/services.dart';
 import '../widgets/widgets.dart';
 import 'document_categories_screen.dart';
+import 'document_naming_helper_screen.dart';
 import 'government_service_detail_screen.dart';
 import 'search_screen.dart';
 
@@ -211,6 +212,60 @@ class _HomeScreenState extends State<HomeScreen> {
                   _searchController.clear();
                   setState(() {});
                 },
+              ),
+              const SizedBox(height: AppConstants.spacingLg),
+              SurfaceCard(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DocumentNamingHelperScreen(),
+                    ),
+                  );
+                },
+                padding: const EdgeInsets.all(AppConstants.spacingMd),
+                child: Row(
+                  children: [
+                    const IconTile(
+                      icon: Icons.drive_file_rename_outline_rounded,
+                      tone: AppTone.primary,
+                      size: 48,
+                      iconSize: AppConstants.iconMd,
+                    ),
+                    const SizedBox(width: AppConstants.spacingMd),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: AppConstants.spacingSm,
+                            runSpacing: AppConstants.spacingXs,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                'Document Naming Helper',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const StatusBadge(
+                                label: 'Main Tool',
+                                tone: AppTone.info,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Generate clean, organized filenames with instant preview & copy.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppConstants.spacingSm),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: AppConstants.spacingXl),
               const SectionHeader(

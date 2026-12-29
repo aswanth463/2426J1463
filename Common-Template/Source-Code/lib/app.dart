@@ -90,6 +90,7 @@ class _FileviaAppState extends State<FileviaApp> {
             AppRoutes.search: (_) => SearchScreen(
                   searchProvider: _searchProvider,
                 ),
+            AppRoutes.namingHelper: (_) => const DocumentNamingHelperScreen(),
           },
         );
       },

@@ -1,5 +1,6 @@
 export 'category_document_detail_screen.dart';
 export 'document_categories_screen.dart';
+export 'document_naming_helper_screen.dart';
 export 'explore_screen.dart';
 export 'government_service_detail_screen.dart';
 export 'history_screen.dart';
