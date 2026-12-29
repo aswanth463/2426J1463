@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [531f23b] - 2026-12-29 14:52:36 IST
+
+- **Progression**: `8e2629a` --> `b27f86b` --> `531f23b`
+- **Old Commit Hash**: `8e2629a`
+- **New Commit Hash**: `531f23b`
+- **Timestamp (IST)**: `2026-12-29 14:52:36 IST`
+- **Commit Message**: `feat(search): add offline document search with suggestions and recent history`
+
+### Progression Summary
+Added `SearchResultItem` (`lib/models/search_result.dart`), `DocumentSearchService` (`lib/services/document_search_service.dart`), and `SearchProvider` (`lib/providers/search_provider.dart`) supporting ranked offline search across all 20 categorized documents and 8 verified government portals by name, category, subtitle, and keywords.
+Built `SearchScreen` (`lib/screens/search_screen.dart`) with clear button, category filter chips, live and default search suggestions, session-scoped recent searches (per-item remove and clear all), and a dedicated no-results screen with recovery suggestions.
+Wired named route `/search`, added an AppBar search icon across all 5 tabs in `MainShellScreen`, and routed `HomeScreen` search bar submissions directly into `SearchScreen`.
+Updated `README.md` and `widget_test.dart` with search unit and widget tests; verified `flutter analyze` (0 issues) and `flutter test` (14/14 passed).
+
+### Keylogger Report
+The newest active log in `setup/keylogger/Windows/logs/` is `2026-12-29__14-00-50.log` (1,460 bytes, 8 window transitions from 14:23 to 14:46 IST).
+It reflects switching between Visual Studio Code (`PROMPT.md - app final`), Quick settings, and Microsoft Edge before returning to VS Code for the search request.
+No secret or credential patterns were matched in the scanned log snapshot.
+All active and rotated session log files remain local and unstaged in the working tree.
+
+---
+
 ## [8e2629a] - 2026-12-29 14:37:57 IST
 
 - **Progression**: `b9d433a` --> `7421851` --> `8e2629a`
