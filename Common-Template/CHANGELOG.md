@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4448f23] - 2026-12-30 12:08:48 IST
+
+- **Progression**: `1a636df` --> `f6aef7b` --> `4448f23`
+- **Old Commit Hash**: `1a636df`
+- **New Commit Hash**: `4448f23`
+- **Timestamp (IST)**: `2026-12-30 12:08:48 IST`
+- **Commit Message**: `feat(offline): cache document guidance locally and add connectivity notices`
+
+### Progression Summary
+Added `GuidanceStorageService` (`lib/services/guidance_storage_service.dart`, persisted under `filevia_guidance_cache_v1`) to cache all 20 document guidance entries locally on startup via `FileviaApp`.
+Added `ConnectivityProvider` (`lib/providers/connectivity_provider.dart`) to track offline/online state and `Offline-Only Mode`, and updated `DocumentGuidanceView` (`lib/widgets/document_guidance_view.dart`) with a clear online-only notice and connectivity-aware copy message for `.gov.in` portal links.
+Confirmed all core modules (guidance, saved documents, checklists, history, profile, settings, reminders) persist locally via `shared_preferences` and function offline.
+Added `test/offline_support_test.dart`, updated `README.md`, and verified `flutter analyze` (0 issues) and `flutter test` (42/42 passed).
+
+### Keylogger Report
+The newest log in `setup/keylogger/Windows/logs/` remains `2026-12-29__19-02-00.log` (114 bytes, 1 window transition in VS Code `PROMPT.md - app final`).
+No new keylogger entries were written during this offline-support session, so no manual keystroke traces matched the 8 committed files.
+No secret or credential patterns matched in the scanned log snapshot.
+All committed files and tests match the verified working tree.
+
+---
+
 ## [1a636df] - 2026-12-30 11:59:42 IST
 
 - **Progression**: `4e80865` --> `aff31b9` --> `1a636df`
