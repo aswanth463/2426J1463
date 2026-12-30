@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/constants.dart';
 import '../models/models.dart';
 import '../providers/providers.dart';
+import '../services/services.dart';
 import '../widgets/widgets.dart';
 import 'notifications_screen.dart';
 
@@ -53,6 +54,44 @@ class SettingsScreen extends StatelessWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(content: Text(context.l10n.text('msg_history_cleared'))),
+        );
+    }
+  }
+
+  Future<void> _confirmClearAllLocalData(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Clear All Local Data?'),
+          content: const Text(
+            'This will remove all locally stored profile info, saved bookmarks, checklists, activity history, reminders, and settings from this device.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(context.l10n.text('btn_cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Clear All Data'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await PrivacyStorageService.clearAllLocalData();
+      await historyProvider.clearAll();
+      await settingsProvider.resetToDefaults();
+      themeProvider.setThemeMode(ThemeMode.system);
+      historyProvider.trackingEnabled = true;
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('All local Filevia data cleared')),
         );
     }
   }
@@ -486,6 +525,21 @@ class SettingsScreen extends StatelessWidget {
                             ),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => _confirmClearHistory(context),
+                          ),
+                          const Divider(),
+                          ListTile(
+                            leading: const IconTile(
+                              icon: Icons.phonelink_erase_outlined,
+                              tone: AppTone.error,
+                              size: 40,
+                              iconSize: AppConstants.iconSm,
+                            ),
+                            title: const Text('Clear All Local Data'),
+                            subtitle: const Text(
+                              'Wipe profile, bookmarks, checklists, history & settings',
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => _confirmClearAllLocalData(context),
                           ),
                         ],
                       ),

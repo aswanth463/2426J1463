@@ -80,8 +80,10 @@ Common-Template/
 │   │   │   ├── government_service_catalog.dart
 │   │   │   ├── guidance_storage_service.dart
 │   │   │   ├── history_storage_service.dart
+│   │   │   ├── input_sanitizer.dart
 │   │   │   ├── notification_service.dart
 │   │   │   ├── pdf_report_service.dart
+│   │   │   ├── privacy_storage_service.dart
 │   │   │   ├── profile_storage_service.dart
 │   │   │   ├── reminder_storage_service.dart
 │   │   │   ├── saved_documents_storage_service.dart
@@ -104,6 +106,7 @@ Common-Template/
 │   ├── test/
 │   │   ├── notification_test.dart  # Local notifications, persistence & reminder UI tests
 │   │   ├── offline_support_test.dart # Offline guidance cache, connectivity & offline UI tests
+│   │   ├── security_test.dart      # Input sanitization, corrupted JSON recovery & data wipe tests
 │   │   └── widget_test.dart        # Full app widget and service tests
 │   └── pubspec.yaml                # Dependencies & bundled asset registration
 ├── assets/                         # Repository documentation assets
@@ -180,6 +183,11 @@ Offline-first checklist tracker powered by `DocumentChecklist` / `ChecklistItem`
 - All changes persist automatically on-device across restarts.
 - Ships with 2 helpful starter checklists on first launch (**Bank & KYC Verification**, **Scholarship Application**).
 - Accessible from **Home → Checklists**, **Profile → Document Checklists**, or route `/checklists`.
+
+### Security, Validation & Privacy
+- **Input Sanitization & Validation** (`InputSanitizer` in `lib/services/input_sanitizer.dart`): Strips control characters, normalizes whitespace, clamps field lengths, sanitizes folder names, and validates titles/notes alongside `ProfileProvider` name/email validation and `DocumentNamingService` year/filename sanitization.
+- **Crash Prevention & Safe Error Handling**: Global `FlutterError.onError` and `PlatformDispatcher.instance.onError` boundaries in `lib/main.dart`, `ErrorWidget.builder` fallback in `FileviaApp`, and crash-safe JSON decoders (`tryDecodeJsonList` / `tryDecodeJsonMap`) across all local storage services so malformed data never crashes the app.
+- **Privacy-Friendly Local Storage** (`PrivacyStorageService` in `lib/services/privacy_storage_service.dart`): All data stays on-device; **Settings → Privacy & Data → Clear All Local Data** wipes all `filevia_*` storage keys cleanly.
 
 ### Offline Support & Local Storage
 - **100% Offline Core**: Document guidance (`GuidanceStorageService` under `filevia_guidance_cache_v1`), saved bookmarks (`filevia_saved_entries_v1`), checklists (`filevia_checklists_v1`), activity history (`filevia_activity_history_v1`), user profile (`filevia_user_profile_v1`), settings (`filevia_app_settings_v1`), and reminders (`filevia_reminders_v1`) are all persisted locally via `shared_preferences`.

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/models.dart';
+import 'input_sanitizer.dart';
 
 /// Offline-first local persistence for [DocumentChecklist] records using
 /// `SharedPreferences` (works across Android and Web).
@@ -75,13 +76,10 @@ class ChecklistStorageService {
       return starters;
     }
 
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) return starterChecklists();
+    final decoded = InputSanitizer.tryDecodeJsonList(raw);
+    if (decoded == null) return starterChecklists();
 
-    return [
-      for (final entry in decoded)
-        if (entry is Map<String, dynamic>) DocumentChecklist.fromJson(entry),
-    ];
+    return [for (final entry in decoded) DocumentChecklist.fromJson(entry)];
   }
 
   /// Persists the full list of checklists locally as JSON.

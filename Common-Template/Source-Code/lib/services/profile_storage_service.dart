@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/models.dart';
+import 'input_sanitizer.dart';
 
 /// Offline-first local persistence for Filevia's [UserProfile].
 class ProfileStorageService {
@@ -17,8 +18,8 @@ class ProfileStorageService {
       return const UserProfile();
     }
 
-    final decoded = jsonDecode(raw);
-    if (decoded is! Map<String, dynamic>) return const UserProfile();
+    final decoded = InputSanitizer.tryDecodeJsonMap(raw);
+    if (decoded == null) return const UserProfile();
     return UserProfile.fromJson(decoded);
   }
 

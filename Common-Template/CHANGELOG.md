@@ -4,6 +4,18 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Unreleased] - 2026-12-30 (Security Hardening)
+
+- **Status**: Uncommitted working-tree progression after `c6941e6`; commit-hash entry to be finalized on commit.
+
+### Progression Summary
+Added `InputSanitizer` (`lib/services/input_sanitizer.dart`) for control-character stripping, length clamping, folder sanitization, title/note validation, and crash-safe JSON decoding (`tryDecodeJsonList` / `tryDecodeJsonMap`).
+Hardened local storage services (`ProfileStorageService`, `SettingsStorageService`, `HistoryStorageService`, `ChecklistStorageService`, `SavedDocumentsStorageService`, `GuidanceStorageService`) against malformed JSON, and added global `FlutterError.onError`, `PlatformDispatcher.instance.onError` (`lib/main.dart`), and `ErrorWidget.builder` (`lib/app.dart`) crash boundaries.
+Added `PrivacyStorageService` (`lib/services/privacy_storage_service.dart`) and **Clear All Local Data** in `SettingsScreen` (`lib/screens/settings_screen.dart`).
+Added `test/security_test.dart`, updated `README.md`, and verified `flutter analyze` and `flutter test`.
+
+---
+
 ## [4448f23] - 2026-12-30 12:08:48 IST
 
 - **Progression**: `1a636df` --> `f6aef7b` --> `4448f23`

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/models.dart';
+import 'input_sanitizer.dart';
 
 /// Offline-first local persistence for Filevia's user activity history.
 class HistoryStorageService {
@@ -17,13 +18,10 @@ class HistoryStorageService {
       return [];
     }
 
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) return [];
+    final decoded = InputSanitizer.tryDecodeJsonList(raw);
+    if (decoded == null) return [];
 
-    return [
-      for (final item in decoded)
-        if (item is Map<String, dynamic>) ActivityEntry.fromJson(item),
-    ];
+    return [for (final item in decoded) ActivityEntry.fromJson(item)];
   }
 
   Future<void> save(List<ActivityEntry> entries) async {

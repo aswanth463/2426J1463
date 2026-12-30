@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/models.dart';
+import 'input_sanitizer.dart';
 
 /// Offline-first local persistence for Filevia's Saved Documents bookmarks.
 class SavedDocumentsStorageService {
@@ -53,13 +54,10 @@ class SavedDocumentsStorageService {
       return starters;
     }
 
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) return starterEntries();
+    final decoded = InputSanitizer.tryDecodeJsonList(raw);
+    if (decoded == null) return starterEntries();
 
-    return [
-      for (final item in decoded)
-        if (item is Map<String, dynamic>) SavedEntry.fromJson(item),
-    ];
+    return [for (final item in decoded) SavedEntry.fromJson(item)];
   }
 
   Future<void> save(List<SavedEntry> entries) async {

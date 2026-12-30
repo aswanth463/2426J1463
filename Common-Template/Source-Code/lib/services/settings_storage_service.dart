@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/models.dart';
+import 'input_sanitizer.dart';
 
 /// Offline-first local persistence for Filevia's [AppSettings].
 class SettingsStorageService {
@@ -17,8 +18,8 @@ class SettingsStorageService {
       return const AppSettings();
     }
 
-    final decoded = jsonDecode(raw);
-    if (decoded is! Map<String, dynamic>) return const AppSettings();
+    final decoded = InputSanitizer.tryDecodeJsonMap(raw);
+    if (decoded == null) return const AppSettings();
     return AppSettings.fromJson(decoded);
   }
 

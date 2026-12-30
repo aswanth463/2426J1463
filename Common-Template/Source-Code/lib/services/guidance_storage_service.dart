@@ -6,6 +6,7 @@ import '../models/models.dart';
 import 'document_category_catalog.dart';
 import 'document_guidance_service.dart';
 import 'government_service_catalog.dart';
+import 'input_sanitizer.dart';
 
 /// Offline-first local cache for Filevia's document guidance summaries,
 /// required information, preparation steps, and official portal references.
@@ -43,8 +44,8 @@ class GuidanceStorageService {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(storageKey);
     if (raw == null || raw.isEmpty) return 0;
-    final decoded = jsonDecode(raw);
-    return decoded is List ? decoded.length : 0;
+    final decoded = InputSanitizer.tryDecodeJsonList(raw);
+    return decoded?.length ?? 0;
   }
 
   /// Reads a cached guidance summary by [id] if present locally.
@@ -52,12 +53,10 @@ class GuidanceStorageService {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(storageKey);
     if (raw == null || raw.isEmpty) return null;
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) return null;
+    final decoded = InputSanitizer.tryDecodeJsonList(raw);
+    if (decoded == null) return null;
     for (final item in decoded) {
-      if (item is Map<String, dynamic> && item['id'] == id) {
-        return item;
-      }
+      if (item['id'] == id) return item;
     }
     return null;
   }
