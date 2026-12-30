@@ -315,10 +315,20 @@ flutter run                              # Connected Android device / emulator
 
 ### Release Builds
 
+- **App Name**: `Filevia`
+- **Package ID**: `com.filevia.app`
+- **Version**: `1.0.0+1` (`versionName: 1.0.0`, `versionCode: 1`)
+- **Android SDK**: `compileSdk = 37` with core library desugaring (`com.android.tools:desugar_jdk_libs:2.1.4`)
+- **Permissions**: `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`
+- **Release APK Output**: `Source-Code/build/app/outputs/flutter-apk/app-release.apk` (55.7 MB)
+
 ```powershell
 cd Source-Code
 flutter build apk --release
 flutter build appbundle --release
+
+# Install release APK on a connected Android device/emulator
+adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
 ### Full Suite Verification

@@ -4,7 +4,17 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
-## [Unreleased] - 2026-12-30 (UI Polish)
+## [Unreleased] - 2026-12-30 (Android Release Build)
+
+- **Status**: Uncommitted working-tree progression after `7805c87`; commit-hash entry to be finalized on commit.
+
+### Progression Summary
+Configured Filevia for Android release: set `android:label="Filevia"` and added `INTERNET` / `ACCESS_NETWORK_STATE` permissions in `android/app/src/main/AndroidManifest.xml`, set `applicationId = "com.filevia.app"`, `compileSdk = 37`, and enabled core library desugaring (`com.android.tools:desugar_jdk_libs:2.1.4`) in `android/app/build.gradle.kts`.
+Built `Source-Code/build/app/outputs/flutter-apk/app-release.apk` (55.7 MB) with `flutter build apk --release` and documented APK build and `adb install` instructions in `README.md`.
+
+---
+
+## [79a6b11] - 2026-12-30 (UI Polish)
 
 - **Status**: Uncommitted working-tree progression after `c7566ae`; commit-hash entry to be finalized on commit.
 
