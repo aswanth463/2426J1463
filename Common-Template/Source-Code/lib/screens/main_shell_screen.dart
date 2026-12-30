@@ -86,9 +86,15 @@ class MainShellScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: AppConstants.spacingSm),
                 Flexible(
-                  child: Text(
-                    localizedPageTitle(destination),
-                    overflow: TextOverflow.ellipsis,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: Text(
+                      localizedPageTitle(destination),
+                      key: ValueKey(destination),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],

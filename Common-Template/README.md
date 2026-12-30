@@ -325,6 +325,7 @@ flutter build appbundle --release
 
 - `flutter analyze`: **0 issues**
 - `flutter test`: **46/46 passing** (`widget_test.dart`, `notification_test.dart`, `offline_support_test.dart`, `security_test.dart`)
+- **UI Polish**: Smooth `AnimatedSwitcher` header transitions in `MainShellScreen` with `IndexedStack` tab state preservation and consistent `SurfaceCard` / `EmptyStateView` spacing.
 
 ## Existing Template Files Preserved
 

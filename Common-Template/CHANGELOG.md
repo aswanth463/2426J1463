@@ -4,7 +4,18 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
-## [Unreleased] - 2026-12-30 (Full Suite Verification)
+## [Unreleased] - 2026-12-30 (UI Polish)
+
+- **Status**: Uncommitted working-tree progression after `c7566ae`; commit-hash entry to be finalized on commit.
+
+### Progression Summary
+Audited all Filevia screens and widgets for placeholders, spacing, alignment, typography, icons, responsiveness, and animations.
+Added smooth `AnimatedSwitcher` cross-fade transitions for the main shell AppBar title (`lib/screens/main_shell_screen.dart`) while preserving `IndexedStack` tab state.
+Verified `flutter analyze` (0 issues) and `flutter test` (46/46 passing).
+
+---
+
+## [7c5f889] - 2026-12-30 (Full Suite Verification)
 
 - **Status**: Verified all Filevia screens, navigation, buttons, search, naming helper, PDF export, saved documents, offline support, notifications, and security features.
 
