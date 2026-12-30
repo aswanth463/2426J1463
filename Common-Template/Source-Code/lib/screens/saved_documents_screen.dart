@@ -164,13 +164,12 @@ class _SavedDocumentsScreenState extends State<SavedDocumentsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SectionHeader(
-                    title: 'Saved Documents',
-                    subtitle:
-                        'Bookmarked documents, categories, and verified guidance saved locally.',
+                    title: context.l10n.text('title_saved'),
+                    subtitle: context.l10n.text('saved_sub'),
                     trailing: FilledButton.icon(
                       onPressed: _showAddDialog,
                       icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                      label: const Text('Save'),
+                      label: Text(context.l10n.text('btn_save')),
                     ),
                   ),
                   const SizedBox(height: AppConstants.spacingMd),

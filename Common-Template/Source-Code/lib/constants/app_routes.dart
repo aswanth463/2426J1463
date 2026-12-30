@@ -12,4 +12,5 @@ abstract final class AppRoutes {
   static const String compareDocuments = '/compare-documents';
   static const String checklists = '/checklists';
   static const String settings = '/settings';
+  static const String notifications = '/notifications';
 }

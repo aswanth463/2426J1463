@@ -4,6 +4,7 @@ import '../constants/constants.dart';
 import '../models/models.dart';
 import '../providers/providers.dart';
 import '../widgets/widgets.dart';
+import 'notifications_screen.dart';
 
 /// Complete Application Settings screen covering Theme (Light/System/Dark),
 /// Language selection, live Font Size scaling, Notification preferences,
@@ -14,11 +15,13 @@ class SettingsScreen extends StatelessWidget {
     required this.settingsProvider,
     required this.themeProvider,
     required this.historyProvider,
+    this.notificationProvider,
   });
 
   final SettingsProvider settingsProvider;
   final ThemeProvider themeProvider;
   final HistoryProvider historyProvider;
+  final NotificationProvider? notificationProvider;
 
   Future<void> _confirmClearHistory(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -32,11 +35,11 @@ class SettingsScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.text('btn_cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Clear'),
+              child: Text(context.l10n.text('btn_clear')),
             ),
           ],
         );
@@ -48,7 +51,9 @@ class SettingsScreen extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Activity history cleared')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.text('msg_history_cleared'))),
+        );
     }
   }
 
@@ -64,11 +69,11 @@ class SettingsScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.text('btn_cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Reset'),
+              child: Text(context.l10n.text('btn_reset')),
             ),
           ],
         );
@@ -83,7 +88,7 @@ class SettingsScreen extends StatelessWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Settings restored to defaults')),
+          SnackBar(content: Text(context.l10n.text('msg_settings_reset'))),
         );
     }
   }
@@ -91,6 +96,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return ListenableBuilder(
       listenable: Listenable.merge([settingsProvider, themeProvider]),
@@ -99,10 +105,13 @@ class SettingsScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Settings', overflow: TextOverflow.ellipsis),
+            title: Text(
+              l10n.text('title_settings'),
+              overflow: TextOverflow.ellipsis,
+            ),
             actions: [
               IconButton(
-                tooltip: 'Reset to defaults',
+                tooltip: l10n.text('btn_reset'),
                 icon: const Icon(Icons.refresh_rounded),
                 onPressed: () => _confirmReset(context),
               ),
@@ -120,16 +129,19 @@ class SettingsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Appearance & Font Size
-                    const SectionHeader(
-                      title: 'Appearance & Text Size',
-                      subtitle: 'Customize light/dark navy theme and readable font scaling.',
+                    SectionHeader(
+                      title: l10n.text('settings_appearance_title'),
+                      subtitle: l10n.text('settings_appearance_sub'),
                     ),
                     const SizedBox(height: AppConstants.spacingSm),
                     SurfaceCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Theme Mode', style: textTheme.titleSmall),
+                          Text(
+                            l10n.text('settings_theme_mode'),
+                            style: textTheme.titleSmall,
+                          ),
                           const SizedBox(height: AppConstants.spacingSm),
                           SegmentedButton<ThemeMode>(
                             showSelectedIcon: false,
@@ -141,24 +153,30 @@ class SettingsScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            segments: const [
+                            segments: [
                               ButtonSegment(
                                 value: ThemeMode.light,
-                                label: Text('Light'),
-                                icon: Icon(Icons.light_mode_outlined, size: 18),
+                                label: Text(l10n.text('theme_light')),
+                                icon: const Icon(
+                                  Icons.light_mode_outlined,
+                                  size: 18,
+                                ),
                               ),
                               ButtonSegment(
                                 value: ThemeMode.system,
-                                label: Text('System'),
-                                icon: Icon(
+                                label: Text(l10n.text('theme_system')),
+                                icon: const Icon(
                                   Icons.brightness_auto_outlined,
                                   size: 18,
                                 ),
                               ),
                               ButtonSegment(
                                 value: ThemeMode.dark,
-                                label: Text('Dark'),
-                                icon: Icon(Icons.dark_mode_outlined, size: 18),
+                                label: Text(l10n.text('theme_dark')),
+                                icon: const Icon(
+                                  Icons.dark_mode_outlined,
+                                  size: 18,
+                                ),
                               ),
                             ],
                             selected: {themeProvider.themeMode},
@@ -174,7 +192,10 @@ class SettingsScreen extends StatelessWidget {
                             runSpacing: AppConstants.spacingXs,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Text('Font Size', style: textTheme.titleSmall),
+                              Text(
+                                l10n.text('settings_font_size'),
+                                style: textTheme.titleSmall,
+                              ),
                               StatusBadge(
                                 label:
                                     '${settings.fontSize.label} (${(settings.fontSize.scale * 100).round()}%)',
@@ -198,7 +219,7 @@ class SettingsScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: AppConstants.spacingSm),
                           Text(
-                            'Sample preview: Official documents and guidance scale immediately across Filevia.',
+                            l10n.text('settings_font_preview'),
                             style: textTheme.bodySmall,
                           ),
                         ],
@@ -206,9 +227,9 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppConstants.spacingLg),
                     // Language Selection
-                    const SectionHeader(
-                      title: 'Language',
-                      subtitle: 'Select your preferred interface language.',
+                    SectionHeader(
+                      title: l10n.text('settings_language_title'),
+                      subtitle: l10n.text('settings_language_sub'),
                     ),
                     const SizedBox(height: AppConstants.spacingSm),
                     SurfaceCard(
@@ -263,7 +284,7 @@ class SettingsScreen extends StatelessWidget {
                                         style: textTheme.titleSmall,
                                       ),
                                       Text(
-                                        'Active language: ${settings.language.label}',
+                                        '${l10n.text('settings_active_language')}: ${settings.language.label}',
                                         style: textTheme.bodySmall,
                                       ),
                                     ],
@@ -277,26 +298,40 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppConstants.spacingLg),
                     // Notification Preferences
-                    const SectionHeader(
-                      title: 'Notification Preferences',
-                      subtitle: 'Choose which local reminders Filevia prepares for you.',
+                    SectionHeader(
+                      title: l10n.text('settings_notifications_title'),
+                      subtitle: l10n.text('settings_notifications_sub'),
                     ),
                     const SizedBox(height: AppConstants.spacingSm),
-                    SurfaceCard(
-                      padding: EdgeInsets.zero,
-                      child: Column(
-                        children: [
-                          SwitchListTile(
-                            secondary: const IconTile(
-                              icon: Icons.checklist_rounded,
+                      SurfaceCard(
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          children: [
+                            SwitchListTile(
+                              secondary: const IconTile(
+                                icon: Icons.notifications_none_rounded,
+                                tone: AppTone.primary,
+                                size: 40,
+                                iconSize: AppConstants.iconSm,
+                              ),
+                              title: Text(l10n.text('notif_master_toggle')),
+                              subtitle: Text(l10n.text('notif_master_sub')),
+                              value: settings.notificationsEnabled,
+                              onChanged: notificationProvider != null
+                                  ? notificationProvider!
+                                      .setNotificationsEnabled
+                                  : settingsProvider.setNotificationsEnabled,
+                            ),
+                            const Divider(),
+                            SwitchListTile(
+                              secondary: const IconTile(
+                                icon: Icons.checklist_rounded,
                               tone: AppTone.success,
                               size: 40,
                               iconSize: AppConstants.iconSm,
                             ),
-                            title: const Text('Checklist Reminders'),
-                            subtitle: const Text(
-                              'Highlight incomplete document checklists',
-                            ),
+                            title: Text(l10n.text('notif_checklist')),
+                            subtitle: Text(l10n.text('notif_checklist_sub')),
                             value: settings.checklistRemindersEnabled,
                             onChanged: settingsProvider.setChecklistReminders,
                           ),
@@ -308,12 +343,23 @@ class SettingsScreen extends StatelessWidget {
                               size: 40,
                               iconSize: AppConstants.iconSm,
                             ),
-                            title: const Text('Document Renewal Alerts'),
-                            subtitle: const Text(
-                              'Remind before passport or licence expiry',
-                            ),
+                            title: Text(l10n.text('notif_renewal')),
+                            subtitle: Text(l10n.text('notif_renewal_sub')),
                             value: settings.renewalAlertsEnabled,
                             onChanged: settingsProvider.setRenewalAlerts,
+                          ),
+                          const Divider(),
+                          SwitchListTile(
+                            secondary: const IconTile(
+                              icon: Icons.task_alt_rounded,
+                              tone: AppTone.success,
+                              size: 40,
+                              iconSize: AppConstants.iconSm,
+                            ),
+                            title: Text(l10n.text('notif_task_toggle')),
+                            subtitle: Text(l10n.text('notif_task_sub')),
+                            value: settings.taskRemindersEnabled,
+                            onChanged: settingsProvider.setTaskReminders,
                           ),
                           const Divider(),
                           SwitchListTile(
@@ -323,21 +369,62 @@ class SettingsScreen extends StatelessWidget {
                               size: 40,
                               iconSize: AppConstants.iconSm,
                             ),
-                            title: const Text('Portal Update Notices'),
-                            subtitle: const Text(
-                              'Notify when guidance links are updated',
-                            ),
+                            title: Text(l10n.text('notif_updates')),
+                            subtitle: Text(l10n.text('notif_updates_sub')),
                             value: settings.updateNoticesEnabled,
                             onChanged: settingsProvider.setUpdateNotices,
                           ),
                         ],
                       ),
                     ),
+                    if (notificationProvider != null) ...[
+                      const SizedBox(height: AppConstants.spacingSm),
+                      SurfaceCard(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => NotificationsScreen(
+                                notificationProvider: notificationProvider!,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          children: [
+                            const IconTile(
+                              icon: Icons.alarm_rounded,
+                              tone: AppTone.secondary,
+                              size: 40,
+                              iconSize: AppConstants.iconSm,
+                            ),
+                            const SizedBox(width: AppConstants.spacingMd),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.text('settings_manage_notifications'),
+                                    style: textTheme.titleSmall,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.text(
+                                        'settings_manage_notifications_sub'),
+                                    style: textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right_rounded),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: AppConstants.spacingLg),
                     // Privacy Settings
-                    const SectionHeader(
-                      title: 'Privacy & Data',
-                      subtitle: 'Control local activity tracking and offline privacy.',
+                    SectionHeader(
+                      title: l10n.text('settings_privacy_title'),
+                      subtitle: l10n.text('settings_privacy_sub'),
                     ),
                     const SizedBox(height: AppConstants.spacingSm),
                     SurfaceCard(
@@ -351,10 +438,8 @@ class SettingsScreen extends StatelessWidget {
                               size: 40,
                               iconSize: AppConstants.iconSm,
                             ),
-                            title: const Text('Record Activity History'),
-                            subtitle: const Text(
-                              'Save document views, searches, and filenames locally',
-                            ),
+                            title: Text(l10n.text('privacy_history')),
+                            subtitle: Text(l10n.text('privacy_history_sub')),
                             value: settings.saveActivityHistory,
                             onChanged: (value) {
                               historyProvider.trackingEnabled = value;
@@ -369,10 +454,8 @@ class SettingsScreen extends StatelessWidget {
                               size: 40,
                               iconSize: AppConstants.iconSm,
                             ),
-                            title: const Text('Mask Sample Details'),
-                            subtitle: const Text(
-                              'Hide placeholder names in shared previews',
-                            ),
+                            title: Text(l10n.text('privacy_mask')),
+                            subtitle: Text(l10n.text('privacy_mask_sub')),
                             value: settings.maskSensitiveExamples,
                             onChanged: settingsProvider.setMaskSensitiveExamples,
                           ),
@@ -384,10 +467,8 @@ class SettingsScreen extends StatelessWidget {
                               size: 40,
                               iconSize: AppConstants.iconSm,
                             ),
-                            title: const Text('Offline-Only Mode'),
-                            subtitle: const Text(
-                              'Keep all profiles, bookmarks, and checklists on-device',
-                            ),
+                            title: Text(l10n.text('privacy_offline')),
+                            subtitle: Text(l10n.text('privacy_offline_sub')),
                             value: settings.offlineOnlyMode,
                             onChanged: settingsProvider.setOfflineOnlyMode,
                           ),
@@ -399,9 +480,9 @@ class SettingsScreen extends StatelessWidget {
                               size: 40,
                               iconSize: AppConstants.iconSm,
                             ),
-                            title: const Text('Clear Activity History'),
-                            subtitle: const Text(
-                              'Remove recorded searches and viewed items',
+                            title: Text(l10n.text('privacy_clear_history')),
+                            subtitle: Text(
+                              l10n.text('privacy_clear_history_sub'),
                             ),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => _confirmClearHistory(context),
@@ -413,7 +494,7 @@ class SettingsScreen extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => _confirmReset(context),
                       icon: const Icon(Icons.restore_rounded, size: 18),
-                      label: const Text('Reset All Settings to Defaults'),
+                      label: Text(l10n.text('settings_reset_all')),
                     ),
                   ],
                 ),

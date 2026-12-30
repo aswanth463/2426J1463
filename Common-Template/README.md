@@ -16,10 +16,11 @@ Common-Template/
 │   ├── lib/
 │   │   ├── main.dart               # Entry point (launches FileviaApp)
 │   │   ├── app.dart                # Root MaterialApp, themes, routes, state wiring
-│   │   ├── constants/              # Design tokens, typography, breakpoints, routes, themes
+│   │   ├── constants/              # Design tokens, l10n, typography, breakpoints, routes, themes
 │   │   │   ├── app_breakpoints.dart
 │   │   │   ├── app_colors.dart
 │   │   │   ├── app_constants.dart
+│   │   │   ├── app_localizations.dart
 │   │   │   ├── app_routes.dart
 │   │   │   ├── app_theme.dart
 │   │   │   ├── app_typography.dart
@@ -31,6 +32,7 @@ Common-Template/
 │   │   │   ├── document_checklist.dart
 │   │   │   ├── document_entry.dart
 │   │   │   ├── document_guidance.dart
+│   │   │   ├── document_reminder.dart
 │   │   │   ├── file_item.dart
 │   │   │   ├── government_service.dart
 │   │   │   ├── naming_request.dart
@@ -42,6 +44,7 @@ Common-Template/
 │   │   │   ├── checklist_provider.dart
 │   │   │   ├── history_provider.dart
 │   │   │   ├── navigation_provider.dart
+│   │   │   ├── notification_provider.dart
 │   │   │   ├── profile_provider.dart
 │   │   │   ├── saved_documents_provider.dart
 │   │   │   ├── search_provider.dart
@@ -60,6 +63,7 @@ Common-Template/
 │   │   │   ├── history_screen.dart
 │   │   │   ├── home_screen.dart
 │   │   │   ├── main_shell_screen.dart
+│   │   │   ├── notifications_screen.dart
 │   │   │   ├── pdf_preview_screen.dart
 │   │   │   ├── profile_screen.dart
 │   │   │   ├── saved_documents_screen.dart
@@ -74,8 +78,10 @@ Common-Template/
 │   │   │   ├── document_search_service.dart
 │   │   │   ├── government_service_catalog.dart
 │   │   │   ├── history_storage_service.dart
+│   │   │   ├── notification_service.dart
 │   │   │   ├── pdf_report_service.dart
 │   │   │   ├── profile_storage_service.dart
+│   │   │   ├── reminder_storage_service.dart
 │   │   │   ├── saved_documents_storage_service.dart
 │   │   │   ├── settings_storage_service.dart
 │   │   │   ├── storage_service.dart
@@ -94,7 +100,8 @@ Common-Template/
 │   │       ├── surface_card.dart
 │   │       └── widgets.dart
 │   ├── test/
-│   │   └── widget_test.dart        # Starter widget smoke tests
+│   │   ├── notification_test.dart  # Local notifications, persistence & reminder UI tests
+│   │   └── widget_test.dart        # Full app widget and service tests
 │   └── pubspec.yaml                # Dependencies & bundled asset registration
 ├── assets/                         # Repository documentation assets
 │   └── screenshots/                # Development screenshots (01-..., 02-...)
@@ -124,12 +131,18 @@ Common-Template/
 - **Popular Documents**: Responsive 1-col / 2-col list (`DocumentListTile`) highlighting common checklists with department labels and status badges.
 - **Recently Viewed**: Recent document rows (`DocumentListTile`) with file size and timestamps plus a quick link to **History**.
 
+### Multilingual Support (`English`, `Tamil`, `Hindi`)
+Implemented via `AppLocalizations` & `AppLocalizationsScope` (`lib/constants/app_localizations.dart`), `AppLanguage` (`lib/models/app_settings.dart`), and `flutter_localizations` wired into `FileviaApp`.
+- Supports **English (`en`)**, **Tamil (`ta`)**, and **Hindi (`hi`)** with instant live switching from **Settings → Language**.
+- Translates bottom navigation labels, AppBar titles & tooltips, buttons, menus, Home dashboard instructions, Settings, Profile, Search, History, and application feedback messages.
+- Selected language persists locally in `SettingsStorageService` across restarts.
+
 ### Application Settings (`/settings`)
 Complete persistent settings module powered by `AppSettings` (`lib/models/app_settings.dart`), `SettingsStorageService` (`lib/services/settings_storage_service.dart`, persisted via `shared_preferences` under `filevia_app_settings_v1`), `SettingsProvider`, and `SettingsScreen`.
 - **Theme Mode**: Light, System, and Dark navy themes synced with `ThemeProvider`.
 - **Font Size**: Live app-wide text scaling (`Small` 90%, `Medium` 100%, `Large` 112%, `Extra Large` 124%) applied via `MediaQuery.textScaler`.
-- **Language Selection**: English, Hindi (`हिन्दी`), Tamil (`தமிழ்`), and Malayalam (`മലയാളം`) with live greeting preview.
-- **Notification Preferences**: Toggles for Checklist Reminders, Document Renewal Alerts, and Portal Update Notices.
+- **Language Selection**: English, Tamil (`தமிழ்`), and Hindi (`हिन्दी`) with live app-wide translation of navigation, buttons, menus, instructions, and messages.
+- **Notification Preferences**: Master notification switch, Checklist Reminders, Document Renewal Alerts, Task Reminders, Portal Update Notices, and a **Manage Reminders & Permissions** link to `/notifications`.
 - **Privacy & Data**: Toggles for Record Activity History (live-wired to `HistoryProvider.trackingEnabled`), Mask Sample Details, Offline-Only Mode, plus Clear Activity History and Reset All Settings to Defaults.
 - Accessible from the AppBar gear icon on every tab, **Profile → Application Settings**, or route `/settings`.
 
@@ -164,6 +177,15 @@ Offline-first checklist tracker powered by `DocumentChecklist` / `ChecklistItem`
 - All changes persist automatically on-device across restarts.
 - Ships with 2 helpful starter checklists on first launch (**Bank & KYC Verification**, **Scholarship Application**).
 - Accessible from **Home → Checklists**, **Profile → Document Checklists**, or route `/checklists`.
+
+### Local Notifications & Reminders (`/notifications`)
+Offline-first local notification module powered by `DocumentReminder` / `ReminderKind` (`lib/models/document_reminder.dart`), `ReminderStorageService` (`lib/services/reminder_storage_service.dart`, persisted via `shared_preferences` under `filevia_reminders_v1`), `NotificationService` / `LocalNotificationService` (`lib/services/notification_service.dart`, `flutter_local_notifications` + `timezone`), `NotificationProvider`, and `NotificationsScreen`.
+- **Incomplete Checklist Alerts**: Automatically schedules a daily 9:00 AM local reminder for every unfinished `DocumentChecklist`, with a per-checklist preview alert button and tap-through to `ChecklistDetailScreen`.
+- **User Reminders**: Create, edit, pause/resume, filter, and delete document, renewal, or task reminders with future date/time validation, quick presets, and delete-with-**Undo**.
+- **Permissions & Status**: Shows device notification permission and exact/inexact alarm status, provides one-tap permission and exact-alarm requests, plus a localized **Send test notification** action.
+- **Settings Integration**: Master toggle and per-kind settings (Checklist Reminders, Renewal Alerts, Task Reminders) control which alerts are scheduled; all schedules are rebuilt safely on changes and app restarts.
+- **Android Support**: Declares `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, and `VIBRATE` with scheduled/boot receivers; falls back to inexact alarms when exact alarms are unavailable.
+- Accessible from the **AppBar bell icon** (with pending badge), **Settings → Notification Preferences → Manage Reminders & Permissions**, or route `/notifications`; tapping a notification opens `/notifications`.
 
 ### Document Comparison (`/compare-documents`)
 `DocumentComparisonScreen` lets users select two or more of the 8 verified government documents and compares them side-by-side in a horizontally scrollable table covering **Category**, **Issuing Authority**, **Purpose**, **Required Documents**, **Validity**, **Accepted Formats**, **Common Usage**, and **Official Portals**.

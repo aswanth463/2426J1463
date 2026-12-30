@@ -108,9 +108,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SectionHeader(
-                title: 'Government Services',
-                subtitle:
-                    'Document checklists and verified official portal links.',
+                title: context.l10n.text('explore_title'),
+                subtitle: context.l10n.text('explore_sub'),
                 trailing: OutlinedButton.icon(
                   onPressed: () {
                     Navigator.of(context).push(
@@ -120,7 +119,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     );
                   },
                   icon: const Icon(Icons.compare_arrows_rounded, size: 18),
-                  label: const Text('Compare'),
+                  label: Text(context.l10n.text('btn_compare')),
                 ),
               ),
               const SizedBox(height: AppConstants.spacingMd),

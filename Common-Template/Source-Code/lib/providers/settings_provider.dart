@@ -65,6 +65,11 @@ class SettingsProvider extends ChangeNotifier {
     await _update(_settings.copyWith(fontSize: fontSize));
   }
 
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    if (_settings.notificationsEnabled == enabled) return;
+    await _update(_settings.copyWith(notificationsEnabled: enabled));
+  }
+
   Future<void> setChecklistReminders(bool enabled) async {
     if (_settings.checklistRemindersEnabled == enabled) return;
     await _update(_settings.copyWith(checklistRemindersEnabled: enabled));
@@ -73,6 +78,11 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> setRenewalAlerts(bool enabled) async {
     if (_settings.renewalAlertsEnabled == enabled) return;
     await _update(_settings.copyWith(renewalAlertsEnabled: enabled));
+  }
+
+  Future<void> setTaskReminders(bool enabled) async {
+    if (_settings.taskRemindersEnabled == enabled) return;
+    await _update(_settings.copyWith(taskRemindersEnabled: enabled));
   }
 
   Future<void> setUpdateNotices(bool enabled) async {

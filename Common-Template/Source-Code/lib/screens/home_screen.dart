@@ -262,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text(
-                                    'Document Naming Helper',
+                                    context.l10n.text('home_naming_title'),
                                     style:
                                         Theme.of(context).textTheme.titleMedium,
                                   ),
@@ -274,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Generate clean, organized filenames with instant preview & copy.',
+                                context.l10n.text('home_naming_desc'),
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],
@@ -316,7 +316,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text(
-                                    'Compare Documents',
+                                    context.l10n.text('home_compare_title'),
                                     style:
                                         Theme.of(context).textTheme.titleMedium,
                                   ),
@@ -328,7 +328,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Compare purpose, requirements, formats & usage in a table.',
+                                context.l10n.text('home_compare_desc'),
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],
@@ -366,9 +366,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
               const SizedBox(height: AppConstants.spacingXl),
-              const SectionHeader(
-                title: 'Quick Actions',
-                subtitle: 'Jump directly to key Filevia tools and sections.',
+              SectionHeader(
+                title: context.l10n.text('home_quick_actions'),
+                subtitle: context.l10n.text('home_quick_actions_sub'),
               ),
               const SizedBox(height: AppConstants.spacingMd),
               _QuickActionsGrid(
@@ -377,8 +377,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: AppConstants.spacingXl),
               SectionHeader(
-                title: 'Government Service Categories',
-                subtitle: 'Browse official records organized by department.',
+                title: context.l10n.text('home_categories_title'),
+                subtitle: context.l10n.text('home_categories_sub'),
                 trailing: TextButton.icon(
                   onPressed: () {
                     Navigator.of(context).push(
@@ -391,7 +391,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                  label: const Text('See all'),
+                  label: Text(context.l10n.text('btn_see_all')),
                 ),
               ),
               const SizedBox(height: AppConstants.spacingMd),
@@ -402,12 +402,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: AppConstants.spacingXl),
               SectionHeader(
-                title: 'Popular Documents',
-                subtitle: 'Frequently accessed checklists and verified links.',
+                title: context.l10n.text('home_popular_title'),
+                subtitle: context.l10n.text('home_popular_sub'),
                 trailing: TextButton.icon(
                   onPressed: () => nav.openExplore(category: 'All', query: ''),
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                  label: const Text('Explore'),
+                  label: Text(context.l10n.text('btn_explore')),
                 ),
               ),
               const SizedBox(height: AppConstants.spacingMd),
@@ -417,12 +417,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: AppConstants.spacingXl),
               SectionHeader(
-                title: 'Recently Viewed',
-                subtitle: 'Pick up where you left off in your offline vault.',
+                title: context.l10n.text('home_recent_title'),
+                subtitle: context.l10n.text('home_recent_sub'),
                 trailing: TextButton.icon(
                   onPressed: () => nav.selectDestination(AppDestination.history),
                   icon: const Icon(Icons.history_rounded, size: 18),
-                  label: const Text('History'),
+                  label: Text(context.l10n.text('nav_history')),
                 ),
               ),
               const SizedBox(height: AppConstants.spacingMd),
@@ -504,7 +504,7 @@ class _WelcomeBanner extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'Citizen Document Portal',
+                    context.l10n.text('home_badge'),
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.labelMedium?.copyWith(color: Colors.white),
                   ),
@@ -514,7 +514,7 @@ class _WelcomeBanner extends StatelessWidget {
           ),
           const SizedBox(height: AppConstants.spacingMd),
           Text(
-            'Welcome to ${AppConstants.appName}',
+            context.l10n.text('home_welcome'),
             style: (isCompact ? textTheme.headlineSmall : textTheme.displaySmall)
                 ?.copyWith(color: Colors.white),
           ),
@@ -522,7 +522,7 @@ class _WelcomeBanner extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: Text(
-              'Search government services, review required documents, and copy verified official portal links offline.',
+              context.l10n.text('home_subtitle'),
               style: textTheme.bodyLarge?.copyWith(
                 color: Colors.white.withValues(alpha: 0.88),
               ),
@@ -544,7 +544,7 @@ class _WelcomeBanner extends StatelessWidget {
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: Colors.white,
-                    hintText: 'Search Aadhaar, PAN, Passport, Ration Card...',
+                    hintText: context.l10n.text('home_search_hint'),
                     hintStyle: textTheme.bodyMedium?.copyWith(
                       color: AppColors.lightTextMuted,
                     ),
@@ -618,11 +618,12 @@ class _QuickActionsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final actions = [
       (
         icon: Icons.checklist_rounded,
-        label: 'Checklists',
-        caption: 'Track progress',
+        label: l10n.text('qa_checklists'),
+        caption: l10n.text('qa_checklists_sub'),
         tone: AppTone.primary,
         onTap: () {
           Navigator.of(context).push(
@@ -636,24 +637,24 @@ class _QuickActionsGrid extends StatelessWidget {
       ),
       (
         icon: Icons.bookmark_outline_rounded,
-        label: 'Saved Vault',
-        caption: 'Offline files',
+        label: l10n.text('qa_saved'),
+        caption: l10n.text('qa_saved_sub'),
         tone: AppTone.info,
         onTap: () =>
             navigationProvider.selectDestination(AppDestination.saved),
       ),
       (
         icon: Icons.history_rounded,
-        label: 'History',
-        caption: 'Recent logs',
+        label: l10n.text('qa_history'),
+        caption: l10n.text('qa_history_sub'),
         tone: AppTone.success,
         onTap: () =>
             navigationProvider.selectDestination(AppDestination.history),
       ),
       (
         icon: Icons.tune_rounded,
-        label: 'Preferences',
-        caption: 'Theme & info',
+        label: l10n.text('qa_prefs'),
+        caption: l10n.text('qa_prefs_sub'),
         tone: AppTone.warning,
         onTap: () =>
             navigationProvider.selectDestination(AppDestination.profile),

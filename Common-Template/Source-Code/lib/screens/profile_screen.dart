@@ -54,7 +54,7 @@ class ProfileScreen extends StatelessWidget {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              const SnackBar(content: Text('Profile saved locally')),
+              SnackBar(content: Text(context.l10n.text('msg_profile_saved'))),
             );
         },
       ),
@@ -66,7 +66,9 @@ class ProfileScreen extends StatelessWidget {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Profile reset to default')));
+      ..showSnackBar(
+        SnackBar(content: Text(context.l10n.text('msg_profile_reset'))),
+      );
   }
 
   @override
@@ -153,8 +155,10 @@ class ProfileScreen extends StatelessWidget {
                                           tone: AppTone.info,
                                           icon: Icons.location_on_outlined,
                                         ),
-                                      const StatusBadge(
-                                        label: 'Offline Ready',
+                                      StatusBadge(
+                                        label: context.l10n.text(
+                                          'profile_offline_ready',
+                                        ),
                                         tone: AppTone.success,
                                         icon: Icons.verified_user_outlined,
                                       ),
@@ -173,13 +177,15 @@ class ProfileScreen extends StatelessWidget {
                             FilledButton.icon(
                               onPressed: () => _openEditProfileDialog(context),
                               icon: const Icon(Icons.edit_outlined, size: 18),
-                              label: const Text('Edit Profile'),
+                              label: Text(
+                                context.l10n.text('btn_edit_profile'),
+                              ),
                             ),
                             if (profile.isConfigured)
                               OutlinedButton.icon(
                                 onPressed: () => _resetProfile(context),
                                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                                label: const Text('Reset'),
+                                label: Text(context.l10n.text('btn_reset')),
                               ),
                           ],
                         ),
@@ -188,9 +194,9 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: AppConstants.spacingLg),
                   // Application Usage Statistics
-                  const SectionHeader(
-                    title: 'Application Usage Statistics',
-                    subtitle: 'Live summary of your offline Filevia workspace.',
+                  SectionHeader(
+                    title: context.l10n.text('profile_stats_title'),
+                    subtitle: context.l10n.text('profile_stats_sub'),
                   ),
                   const SizedBox(height: AppConstants.spacingSm),
                   LayoutBuilder(
@@ -270,13 +276,13 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: AppConstants.spacingLg),
                   // Saved Activity Summary
                   SectionHeader(
-                    title: 'Saved Activity Summary',
-                    subtitle: 'Breakdown of your locally recorded actions.',
+                    title: context.l10n.text('profile_activity_title'),
+                    subtitle: context.l10n.text('profile_activity_sub'),
                     trailing: TextButton.icon(
                       onPressed: () => navigationProvider
                           .selectDestination(AppDestination.history),
                       icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                      label: const Text('View History'),
+                      label: Text(context.l10n.text('profile_view_history')),
                     ),
                   ),
                   const SizedBox(height: AppConstants.spacingSm),
@@ -340,10 +346,9 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppConstants.spacingLg),
-                  const SectionHeader(
-                    title: 'Appearance',
-                    subtitle:
-                        'Choose your preferred light, dark, or system theme.',
+                  SectionHeader(
+                    title: context.l10n.text('profile_appearance_title'),
+                    subtitle: context.l10n.text('profile_appearance_sub'),
                   ),
                   const SizedBox(height: AppConstants.spacingSm),
                   SurfaceCard(
@@ -361,24 +366,30 @@ class ProfileScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          segments: const [
+                          segments: [
                             ButtonSegment(
                               value: ThemeMode.light,
-                              label: Text('Light'),
-                              icon: Icon(Icons.light_mode_outlined, size: 18),
+                              label: Text(context.l10n.text('theme_light')),
+                              icon: const Icon(
+                                Icons.light_mode_outlined,
+                                size: 18,
+                              ),
                             ),
                             ButtonSegment(
                               value: ThemeMode.system,
-                              label: Text('System'),
-                              icon: Icon(
+                              label: Text(context.l10n.text('theme_system')),
+                              icon: const Icon(
                                 Icons.brightness_auto_outlined,
                                 size: 18,
                               ),
                             ),
                             ButtonSegment(
                               value: ThemeMode.dark,
-                              label: Text('Dark'),
-                              icon: Icon(Icons.dark_mode_outlined, size: 18),
+                              label: Text(context.l10n.text('theme_dark')),
+                              icon: const Icon(
+                                Icons.dark_mode_outlined,
+                                size: 18,
+                              ),
                             ),
                           ],
                           selected: {themeProvider.themeMode},
@@ -392,9 +403,9 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppConstants.spacingLg),
-                  const SectionHeader(
-                    title: 'Quick Navigation',
-                    subtitle: 'Jump directly to your vault sections.',
+                  SectionHeader(
+                    title: context.l10n.text('profile_quick_nav'),
+                    subtitle: context.l10n.text('profile_quick_nav_sub'),
                   ),
                   const SizedBox(height: AppConstants.spacingSm),
                   SurfaceCard(
@@ -408,9 +419,11 @@ class ProfileScreen extends StatelessWidget {
                             size: 40,
                             iconSize: AppConstants.iconSm,
                           ),
-                          title: const Text('Application Settings'),
-                          subtitle: const Text(
-                            'Theme, language, font size, notifications & privacy',
+                          title: Text(
+                            context.l10n.text('profile_app_settings'),
+                          ),
+                          subtitle: Text(
+                            context.l10n.text('profile_app_settings_sub'),
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () {

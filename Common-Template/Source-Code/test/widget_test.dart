@@ -10,6 +10,69 @@ import 'package:filevia/providers/providers.dart';
 import 'package:filevia/services/services.dart';
 
 void main() {
+  test('AppLocalizations translates navigation, buttons, and messages in EN, TA, HI',
+      () {
+    const en = AppLocalizations(AppLanguage.english);
+    const ta = AppLocalizations(AppLanguage.tamil);
+    const hi = AppLocalizations(AppLanguage.hindi);
+
+    expect(en.text('nav_home'), 'Home');
+    expect(ta.text('nav_home'), 'முகப்பு');
+    expect(hi.text('nav_home'), 'होम');
+
+    expect(en.text('title_settings'), 'Settings');
+    expect(ta.text('title_settings'), 'அமைப்புகள்');
+    expect(hi.text('title_settings'), 'सेटिंग्स');
+
+    expect(ta.text('msg_settings_reset'), isNot(en.text('msg_settings_reset')));
+    expect(hi.text('msg_settings_reset'), isNot(en.text('msg_settings_reset')));
+  });
+
+  testWidgets('Changing language in Settings translates navigation and UI live',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settingsProvider = SettingsProvider();
+    addTearDown(settingsProvider.dispose);
+    await settingsProvider.load();
+
+    await tester.pumpWidget(FileviaApp(settingsProvider: settingsProvider));
+    await tester.pumpAndSettle();
+
+    // English initially
+    expect(find.text('Welcome to Filevia'), findsOneWidget);
+    expect(find.text('Explore'), findsWidgets);
+
+    // Open Settings and switch to Tamil
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Tamil (தமிழ்)'));
+    await tester.tap(find.text('Tamil (தமிழ்)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('அமைப்புகள்'), findsOneWidget);
+    expect(find.text('Filevia-க்கு வரவேற்கிறோம்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Switch to Hindi
+    await tester.ensureVisible(find.text('Hindi (हिन्दी)'));
+    await tester.tap(find.text('Hindi (हिन्दी)'));
+    await tester.pumpAndSettle();
+    expect(find.text('सेटिंग्स'), findsOneWidget);
+
+    // Navigate back to Home -> navigation bar & welcome banner are in Hindi
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Filevia में आपका स्वागत है'), findsOneWidget);
+    expect(find.text('होम'), findsOneWidget);
+    expect(find.text('खोजें'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   test('SettingsProvider persists theme, language, font, notifications, and privacy',
       () async {
     SharedPreferences.setMockInitialValues({});
@@ -22,7 +85,7 @@ void main() {
     expect(provider1.settings.fontSize, FontSizeOption.medium);
 
     await provider1.setThemeMode(ThemeMode.dark);
-    await provider1.setLanguage(AppLanguage.malayalam);
+    await provider1.setLanguage(AppLanguage.tamil);
     await provider1.setFontSize(FontSizeOption.large);
     await provider1.setChecklistReminders(false);
     await provider1.setUpdateNotices(true);
@@ -33,7 +96,7 @@ void main() {
     addTearDown(provider2.dispose);
     await provider2.load();
     expect(provider2.settings.themeMode, ThemeMode.dark);
-    expect(provider2.settings.language, AppLanguage.malayalam);
+    expect(provider2.settings.language, AppLanguage.tamil);
     expect(provider2.settings.fontSize, FontSizeOption.large);
     expect(provider2.settings.checklistRemindersEnabled, isFalse);
     expect(provider2.settings.updateNoticesEnabled, isTrue);
@@ -99,7 +162,12 @@ void main() {
     await tester.tap(find.text('Hindi (हिन्दी)'));
     await tester.pumpAndSettle();
     expect(settingsProvider.settings.language, AppLanguage.hindi);
-    expect(find.text('Active language: Hindi'), findsOneWidget);
+    expect(find.text('सक्रिय भाषा: Hindi'), findsOneWidget);
+
+    // Return to English for the remaining settings assertions
+    await tester.ensureVisible(find.text('English'));
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
 
     // Toggle Record Activity History off -> disables HistoryProvider tracking
     await tester.ensureVisible(find.text('Record Activity History'));
@@ -329,7 +397,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Activity History'), findsOneWidget);
+    expect(find.text('History'), findsWidgets);
     expect(find.text('2026_PAN_Tax.pdf'), findsOneWidget);
     expect(find.text('uidai'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -1034,7 +1102,7 @@ void main() {
     await tester.tap(find.descendant(of: navBar, matching: find.text('History')));
     await tester.pumpAndSettle();
     expect(navProvider.currentDestination, AppDestination.history);
-    expect(find.text('Activity History'), findsOneWidget);
+    expect(find.text('History'), findsWidgets);
     expect(tester.takeException(), isNull);
 
     // Profile

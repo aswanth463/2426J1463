@@ -5,6 +5,7 @@ import '../providers/providers.dart';
 import 'explore_screen.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
+import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'saved_documents_screen.dart';
 import 'search_screen.dart';
@@ -23,6 +24,7 @@ class MainShellScreen extends StatelessWidget {
     required this.historyProvider,
     required this.profileProvider,
     required this.settingsProvider,
+    this.notificationProvider,
   });
 
   final ThemeProvider themeProvider;
@@ -33,11 +35,29 @@ class MainShellScreen extends StatelessWidget {
   final HistoryProvider historyProvider;
   final ProfileProvider profileProvider;
   final SettingsProvider settingsProvider;
+  final NotificationProvider? notificationProvider;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final l10n = context.l10n;
+
+    String localizedLabel(AppDestination dest) => switch (dest) {
+          AppDestination.home => l10n.text('nav_home'),
+          AppDestination.explore => l10n.text('nav_explore'),
+          AppDestination.saved => l10n.text('nav_saved'),
+          AppDestination.history => l10n.text('nav_history'),
+          AppDestination.profile => l10n.text('nav_profile'),
+        };
+
+    String localizedPageTitle(AppDestination dest) => switch (dest) {
+          AppDestination.home => l10n.text('title_home'),
+          AppDestination.explore => l10n.text('title_explore'),
+          AppDestination.saved => l10n.text('title_saved'),
+          AppDestination.history => l10n.text('title_history'),
+          AppDestination.profile => l10n.text('title_profile'),
+        };
 
     return ListenableBuilder(
       listenable: navigationProvider,
@@ -67,15 +87,39 @@ class MainShellScreen extends StatelessWidget {
                 const SizedBox(width: AppConstants.spacingSm),
                 Flexible(
                   child: Text(
-                    destination.pageTitle,
+                    localizedPageTitle(destination),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
             ),
             actions: [
+              if (notificationProvider != null)
+                ListenableBuilder(
+                  listenable: notificationProvider!,
+                  builder: (context, _) {
+                    final count = notificationProvider!.pendingCount;
+                    return IconButton(
+                      tooltip: l10n.text('tooltip_notifications'),
+                      icon: Badge(
+                        isLabelVisible: count > 0,
+                        label: Text('$count'),
+                        child: const Icon(Icons.notifications_none_rounded),
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => NotificationsScreen(
+                              notificationProvider: notificationProvider!,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
               IconButton(
-                tooltip: 'Search documents',
+                tooltip: l10n.text('tooltip_search'),
                 icon: const Icon(Icons.search_rounded),
                 onPressed: () {
                   Navigator.of(context).push(
@@ -90,8 +134,9 @@ class MainShellScreen extends StatelessWidget {
                 },
               ),
               IconButton(
-                tooltip:
-                    isDark ? 'Switch to light theme' : 'Switch to dark theme',
+                tooltip: isDark
+                    ? l10n.text('tooltip_light_theme')
+                    : l10n.text('tooltip_dark_theme'),
                 icon: Icon(
                   isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                 ),
@@ -101,7 +146,7 @@ class MainShellScreen extends StatelessWidget {
                 },
               ),
               IconButton(
-                tooltip: 'Settings',
+                tooltip: l10n.text('tooltip_settings'),
                 icon: const Icon(Icons.settings_outlined),
                 onPressed: () {
                   Navigator.of(context).push(
@@ -110,6 +155,7 @@ class MainShellScreen extends StatelessWidget {
                         settingsProvider: settingsProvider,
                         themeProvider: themeProvider,
                         historyProvider: historyProvider,
+                        notificationProvider: notificationProvider,
                       ),
                     ),
                   );
@@ -167,8 +213,8 @@ class MainShellScreen extends StatelessWidget {
                   NavigationDestination(
                     icon: Icon(item.icon),
                     selectedIcon: Icon(item.selectedIcon),
-                    label: item.label,
-                    tooltip: item.pageTitle,
+                    label: localizedLabel(item),
+                    tooltip: localizedPageTitle(item),
                   ),
               ],
             ),

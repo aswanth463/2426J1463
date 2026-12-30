@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Supported display languages for Filevia.
+/// Supported display languages for Filevia (English, Tamil, and Hindi).
 enum AppLanguage {
   english(
     code: 'en',
@@ -8,23 +8,17 @@ enum AppLanguage {
     nativeLabel: 'English',
     greeting: 'Welcome to Filevia',
   ),
-  hindi(
-    code: 'hi',
-    label: 'Hindi',
-    nativeLabel: 'हिन्दी',
-    greeting: 'फाइलविया में आपका स्वागत है',
-  ),
   tamil(
     code: 'ta',
     label: 'Tamil',
     nativeLabel: 'தமிழ்',
     greeting: 'Filevia-க்கு வரவேற்கிறோம்',
   ),
-  malayalam(
-    code: 'ml',
-    label: 'Malayalam',
-    nativeLabel: 'മലയാളം',
-    greeting: 'ഫയൽവിയയിലേക്ക് സ്വാഗതം',
+  hindi(
+    code: 'hi',
+    label: 'Hindi',
+    nativeLabel: 'हिन्दी',
+    greeting: 'Filevia में आपका स्वागत है',
   );
 
   const AppLanguage({
@@ -38,6 +32,8 @@ enum AppLanguage {
   final String label;
   final String nativeLabel;
   final String greeting;
+
+  Locale get locale => Locale(code);
 
   static AppLanguage fromCode(String? code) {
     for (final lang in AppLanguage.values) {
@@ -76,8 +72,10 @@ class AppSettings {
     this.themeMode = ThemeMode.system,
     this.language = AppLanguage.english,
     this.fontSize = FontSizeOption.medium,
+    this.notificationsEnabled = true,
     this.checklistRemindersEnabled = true,
     this.renewalAlertsEnabled = true,
+    this.taskRemindersEnabled = true,
     this.updateNoticesEnabled = false,
     this.saveActivityHistory = true,
     this.maskSensitiveExamples = false,
@@ -87,8 +85,10 @@ class AppSettings {
   final ThemeMode themeMode;
   final AppLanguage language;
   final FontSizeOption fontSize;
+  final bool notificationsEnabled;
   final bool checklistRemindersEnabled;
   final bool renewalAlertsEnabled;
+  final bool taskRemindersEnabled;
   final bool updateNoticesEnabled;
   final bool saveActivityHistory;
   final bool maskSensitiveExamples;
@@ -98,8 +98,10 @@ class AppSettings {
     ThemeMode? themeMode,
     AppLanguage? language,
     FontSizeOption? fontSize,
+    bool? notificationsEnabled,
     bool? checklistRemindersEnabled,
     bool? renewalAlertsEnabled,
+    bool? taskRemindersEnabled,
     bool? updateNoticesEnabled,
     bool? saveActivityHistory,
     bool? maskSensitiveExamples,
@@ -109,9 +111,11 @@ class AppSettings {
       themeMode: themeMode ?? this.themeMode,
       language: language ?? this.language,
       fontSize: fontSize ?? this.fontSize,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       checklistRemindersEnabled:
           checklistRemindersEnabled ?? this.checklistRemindersEnabled,
       renewalAlertsEnabled: renewalAlertsEnabled ?? this.renewalAlertsEnabled,
+      taskRemindersEnabled: taskRemindersEnabled ?? this.taskRemindersEnabled,
       updateNoticesEnabled: updateNoticesEnabled ?? this.updateNoticesEnabled,
       saveActivityHistory: saveActivityHistory ?? this.saveActivityHistory,
       maskSensitiveExamples:
@@ -124,8 +128,10 @@ class AppSettings {
         'themeMode': themeMode.name,
         'language': language.code,
         'fontSize': fontSize.name,
+        'notificationsEnabled': notificationsEnabled,
         'checklistRemindersEnabled': checklistRemindersEnabled,
         'renewalAlertsEnabled': renewalAlertsEnabled,
+        'taskRemindersEnabled': taskRemindersEnabled,
         'updateNoticesEnabled': updateNoticesEnabled,
         'saveActivityHistory': saveActivityHistory,
         'maskSensitiveExamples': maskSensitiveExamples,
@@ -144,9 +150,11 @@ class AppSettings {
       themeMode: parsedTheme,
       language: AppLanguage.fromCode(json['language'] as String?),
       fontSize: FontSizeOption.fromName(json['fontSize'] as String?),
+      notificationsEnabled: json['notificationsEnabled'] as bool? ?? true,
       checklistRemindersEnabled:
           json['checklistRemindersEnabled'] as bool? ?? true,
       renewalAlertsEnabled: json['renewalAlertsEnabled'] as bool? ?? true,
+      taskRemindersEnabled: json['taskRemindersEnabled'] as bool? ?? true,
       updateNoticesEnabled: json['updateNoticesEnabled'] as bool? ?? false,
       saveActivityHistory: json['saveActivityHistory'] as bool? ?? true,
       maskSensitiveExamples: json['maskSensitiveExamples'] as bool? ?? false,

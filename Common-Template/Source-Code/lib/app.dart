@@ -1,8 +1,13 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 import 'constants/constants.dart';
 import 'providers/providers.dart';
 import 'screens/screens.dart';
+import 'services/services.dart';
 
 /// Root widget configuring Material 3 themes, routes, and top-level state.
 class FileviaApp extends StatefulWidget {
@@ -16,6 +21,8 @@ class FileviaApp extends StatefulWidget {
     this.historyProvider,
     this.profileProvider,
     this.settingsProvider,
+    this.notificationProvider,
+    this.notificationService,
   });
 
   final ThemeProvider? themeProvider;
@@ -26,12 +33,17 @@ class FileviaApp extends StatefulWidget {
   final HistoryProvider? historyProvider;
   final ProfileProvider? profileProvider;
   final SettingsProvider? settingsProvider;
+  final NotificationProvider? notificationProvider;
+  final NotificationService? notificationService;
 
   @override
   State<FileviaApp> createState() => _FileviaAppState();
 }
 
 class _FileviaAppState extends State<FileviaApp> {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
   late final ThemeProvider _themeProvider;
   late final NavigationProvider _navigationProvider;
   late final SearchProvider _searchProvider;
@@ -40,6 +52,8 @@ class _FileviaAppState extends State<FileviaApp> {
   late final HistoryProvider _historyProvider;
   late final ProfileProvider _profileProvider;
   late final SettingsProvider _settingsProvider;
+  late final NotificationProvider _notificationProvider;
+  late final bool _ownsNotificationProvider;
   late final bool _ownsThemeProvider;
   late final bool _ownsNavigationProvider;
   late final bool _ownsSearchProvider;
@@ -87,6 +101,18 @@ class _FileviaAppState extends State<FileviaApp> {
     if (!_profileProvider.isLoaded) {
       _profileProvider.load();
     }
+    _ownsNotificationProvider = widget.notificationProvider == null;
+    final notificationService = widget.notificationService ??
+        LocalNotificationService(
+          onNotificationTap: (_) =>
+              navigatorKey.currentState?.pushNamed(AppRoutes.notifications),
+        );
+    _notificationProvider = widget.notificationProvider ??
+        NotificationProvider(
+          settingsProvider: _settingsProvider,
+          checklistProvider: _checklistProvider,
+          notificationService: notificationService,
+        );
     _initSettings();
   }
 
@@ -100,10 +126,16 @@ class _FileviaAppState extends State<FileviaApp> {
     }
     _historyProvider.trackingEnabled =
         _settingsProvider.settings.saveActivityHistory;
+    if (!_notificationProvider.isLoaded) {
+      await _notificationProvider.load();
+    }
   }
 
   @override
   void dispose() {
+    if (_ownsNotificationProvider) {
+      _notificationProvider.dispose();
+    }
     if (_ownsThemeProvider) {
       _themeProvider.dispose();
     }
@@ -142,6 +174,7 @@ class _FileviaAppState extends State<FileviaApp> {
       historyProvider: _historyProvider,
       profileProvider: _profileProvider,
       settingsProvider: _settingsProvider,
+      notificationProvider: _notificationProvider,
     );
   }
 
@@ -150,19 +183,35 @@ class _FileviaAppState extends State<FileviaApp> {
     return ListenableBuilder(
       listenable: Listenable.merge([_themeProvider, _settingsProvider]),
       builder: (context, _) {
-        final fontScale = _settingsProvider.settings.fontSize.scale;
+        final settings = _settingsProvider.settings;
+        final fontScale = settings.fontSize.scale;
 
         return MaterialApp(
+          navigatorKey: navigatorKey,
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
+          locale: settings.language.locale,
+          supportedLocales: const [
+            Locale('en'),
+            Locale('ta'),
+            Locale('hi'),
+          ],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _themeProvider.themeMode,
           builder: (context, child) {
             final media = MediaQuery.of(context);
-            return MediaQuery(
-              data: media.copyWith(textScaler: TextScaler.linear(fontScale)),
-              child: child ?? const SizedBox.shrink(),
+            return AppLocalizationsScope(
+              language: settings.language,
+              child: MediaQuery(
+                data: media.copyWith(textScaler: TextScaler.linear(fontScale)),
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
           initialRoute: AppRoutes.home,
@@ -176,6 +225,7 @@ class _FileviaAppState extends State<FileviaApp> {
                   historyProvider: _historyProvider,
                   profileProvider: _profileProvider,
                   settingsProvider: _settingsProvider,
+                  notificationProvider: _notificationProvider,
                 ),
             AppRoutes.explore: (_) => _buildShellFor(AppDestination.explore),
             AppRoutes.saved: (_) => _buildShellFor(AppDestination.saved),
@@ -201,6 +251,9 @@ class _FileviaAppState extends State<FileviaApp> {
                   settingsProvider: _settingsProvider,
                   themeProvider: _themeProvider,
                   historyProvider: _historyProvider,
+                ),
+            AppRoutes.notifications: (_) => NotificationsScreen(
+                  notificationProvider: _notificationProvider,
                 ),
           },
         );

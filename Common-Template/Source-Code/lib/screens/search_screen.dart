@@ -129,7 +129,10 @@ class _SearchScreenState extends State<SearchScreen> {
         return Scaffold(
           appBar: AppBar(
             titleSpacing: 0,
-            title: const Text('Search Documents', overflow: TextOverflow.ellipsis),
+            title: Text(
+              context.l10n.text('title_search'),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           body: SafeArea(
             child: SingleChildScrollView(
@@ -149,7 +152,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       onChanged: provider.setQuery,
                       onSubmitted: (value) => _applyTerm(value),
                       decoration: InputDecoration(
-                        labelText: 'Search by name, category, or keyword',
+                        labelText: context.l10n.text('search_label'),
                         hintText: 'e.g. Aadhaar, UIDAI, marksheet, bill, tax',
                         prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: _controller.text.isEmpty
@@ -227,8 +230,8 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                         const SizedBox(height: AppConstants.spacingLg),
                       ],
-                      const SectionHeader(
-                        title: 'Search Suggestions',
+                      SectionHeader(
+                        title: context.l10n.text('search_suggestions'),
                         subtitle: 'Popular document names and keywords.',
                       ),
                       const SizedBox(height: AppConstants.spacingSm),
@@ -390,7 +393,7 @@ class _NoResultsView extends StatelessWidget {
           ),
           const SizedBox(height: AppConstants.spacingMd),
           Text(
-            'No results found',
+            context.l10n.text('search_no_results'),
             style: textTheme.headlineSmall,
             textAlign: TextAlign.center,
           ),
@@ -407,7 +410,7 @@ class _NoResultsView extends StatelessWidget {
           FilledButton.icon(
             onPressed: onClear,
             icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: const Text('Clear Search & Filters'),
+            label: Text(context.l10n.text('search_clear_filters')),
           ),
           const SizedBox(height: AppConstants.spacingLg),
           Text(

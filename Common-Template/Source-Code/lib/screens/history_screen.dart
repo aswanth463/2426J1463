@@ -197,7 +197,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Activity history cleared')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.text('msg_history_cleared'))),
+        );
     }
   }
 
@@ -219,9 +221,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SectionHeader(
-                    title: 'Activity History',
-                    subtitle:
-                        'Viewed documents, searches, filenames, and completed checklists saved locally.',
+                    title: context.l10n.text('title_history'),
+                    subtitle: context.l10n.text('history_sub'),
                     trailing: provider.entries.isEmpty
                         ? null
                         : TextButton.icon(
@@ -230,7 +231,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               Icons.delete_sweep_outlined,
                               size: 18,
                             ),
-                            label: const Text('Clear All'),
+                            label: Text(context.l10n.text('btn_clear_all')),
                           ),
                   ),
                   const SizedBox(height: AppConstants.spacingMd),
@@ -262,10 +263,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     EmptyStateView(
                       icon: Icons.history_toggle_off_rounded,
                       title: provider.entries.isEmpty
-                          ? 'No activity recorded yet'
+                          ? context.l10n.text('history_empty_title')
                           : 'No matching activity',
                       message: provider.entries.isEmpty
-                          ? 'View a document, run a search, copy a filename, or complete a checklist to see it here.'
+                          ? context.l10n.text('history_empty_sub')
                           : 'Switch filters to view other recorded activity.',
                       action: _selectedType != null
                           ? OutlinedButton(
