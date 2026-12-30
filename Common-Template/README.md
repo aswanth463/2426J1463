@@ -42,6 +42,7 @@ Common-Template/
 │   │   │   └── models.dart
 │   │   ├── providers/              # State management (ChangeNotifier)
 │   │   │   ├── checklist_provider.dart
+│   │   │   ├── connectivity_provider.dart
 │   │   │   ├── history_provider.dart
 │   │   │   ├── navigation_provider.dart
 │   │   │   ├── notification_provider.dart
@@ -77,6 +78,7 @@ Common-Template/
 │   │   │   ├── document_naming_service.dart
 │   │   │   ├── document_search_service.dart
 │   │   │   ├── government_service_catalog.dart
+│   │   │   ├── guidance_storage_service.dart
 │   │   │   ├── history_storage_service.dart
 │   │   │   ├── notification_service.dart
 │   │   │   ├── pdf_report_service.dart
@@ -101,6 +103,7 @@ Common-Template/
 │   │       └── widgets.dart
 │   ├── test/
 │   │   ├── notification_test.dart  # Local notifications, persistence & reminder UI tests
+│   │   ├── offline_support_test.dart # Offline guidance cache, connectivity & offline UI tests
 │   │   └── widget_test.dart        # Full app widget and service tests
 │   └── pubspec.yaml                # Dependencies & bundled asset registration
 ├── assets/                         # Repository documentation assets
@@ -177,6 +180,10 @@ Offline-first checklist tracker powered by `DocumentChecklist` / `ChecklistItem`
 - All changes persist automatically on-device across restarts.
 - Ships with 2 helpful starter checklists on first launch (**Bank & KYC Verification**, **Scholarship Application**).
 - Accessible from **Home → Checklists**, **Profile → Document Checklists**, or route `/checklists`.
+
+### Offline Support & Local Storage
+- **100% Offline Core**: Document guidance (`GuidanceStorageService` under `filevia_guidance_cache_v1`), saved bookmarks (`filevia_saved_entries_v1`), checklists (`filevia_checklists_v1`), activity history (`filevia_activity_history_v1`), user profile (`filevia_user_profile_v1`), settings (`filevia_app_settings_v1`), and reminders (`filevia_reminders_v1`) are all persisted locally via `shared_preferences`.
+- **Connectivity Notices**: `ConnectivityProvider` and `DocumentGuidanceView` display clear offline notices for online-only `.gov.in` portals while still allowing users to copy verified links offline.
 
 ### Local Notifications & Reminders (`/notifications`)
 Offline-first local notification module powered by `DocumentReminder` / `ReminderKind` (`lib/models/document_reminder.dart`), `ReminderStorageService` (`lib/services/reminder_storage_service.dart`, persisted via `shared_preferences` under `filevia_reminders_v1`), `NotificationService` / `LocalNotificationService` (`lib/services/notification_service.dart`, `flutter_local_notifications` + `timezone`), `NotificationProvider`, and `NotificationsScreen`.

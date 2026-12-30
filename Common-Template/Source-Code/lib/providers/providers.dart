@@ -1,4 +1,5 @@
 export 'checklist_provider.dart';
+export 'connectivity_provider.dart';
 export 'history_provider.dart';
 export 'navigation_provider.dart';
 export 'notification_provider.dart';

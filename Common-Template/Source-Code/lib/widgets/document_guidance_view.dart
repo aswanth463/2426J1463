@@ -378,7 +378,30 @@ class DocumentGuidanceView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppConstants.spacingSm),
-              if (guidance.officialLinks.isNotEmpty)
+              if (guidance.officialLinks.isNotEmpty) ...[
+                SurfaceCard(
+                  color: theme.colorScheme.surfaceContainerLow,
+                  padding: const EdgeInsets.all(AppConstants.spacingMd),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const IconTile(
+                        icon: Icons.wifi_off_rounded,
+                        tone: AppTone.warning,
+                        size: 38,
+                        iconSize: 18,
+                      ),
+                      const SizedBox(width: AppConstants.spacingMd),
+                      Expanded(
+                        child: Text(
+                          'Online-only portals: An internet connection is required to open external .gov.in websites. You can still copy verified links offline.',
+                          style: textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingSm),
                 Column(
                   children: [
                     for (var i = 0; i < guidance.officialLinks.length; i++) ...[
@@ -388,13 +411,13 @@ class DocumentGuidanceView extends StatelessWidget {
                         onCopy: () => _copyText(
                           context,
                           guidance.officialLinks[i].url,
-                          'Copied official link: ${guidance.officialLinks[i].domain}',
+                          'Copied ${guidance.officialLinks[i].domain} — internet connection required to open this official portal.',
                         ),
                       ),
                     ],
                   ],
-                )
-              else
+                ),
+              ] else
                 SurfaceCard(
                   color: theme.colorScheme.surfaceContainerLow,
                   padding: const EdgeInsets.all(AppConstants.spacingMd),

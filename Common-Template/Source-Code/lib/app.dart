@@ -101,6 +101,7 @@ class _FileviaAppState extends State<FileviaApp> {
     if (!_profileProvider.isLoaded) {
       _profileProvider.load();
     }
+    const GuidanceStorageService().warmCache();
     _ownsNotificationProvider = widget.notificationProvider == null;
     final notificationService = widget.notificationService ??
         LocalNotificationService(
